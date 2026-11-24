@@ -179,21 +179,18 @@ struct AnnotationTests {
         #expect(refusal?.position?.line == line)
     }
 
-    @Test("a pair holding a mapping with neither a hint nor a default is refused")
-    func aPairHoldingAMappingWithNeitherAHintNorADefaultRefuses() {
-        // Given
-        let text = """
-        procedures:
-          entry:
-            parameters: [ count: { type: Int } ]
-        """
-
-        // When
+    @Test("a pair holding more than its type is refused with the pair it is written as", arguments: [
+        ("procedures:\n  entry:\n    parameters: [ count: { type: Int } ]", "Write 'count: Int'", Origin.Position(line: 3, column: 19)),
+        ("procedures:\n  entry:\n    parameters: [ count: [ Int ] ]", "Write 'count: T'", Origin.Position(line: 3, column: 19)),
+        ("contracts:\n  Named:\n    procedures: { name: { parameters: [ of: { type: Self, default: 1 } ] } }", "Write 'of: Self'", Origin.Position(line: 3, column: 41))
+    ])
+    func aPairHoldingMoreThanItsTypeIsRefused(text: String, write: String, position: Origin.Position) {
+        // Given / When
         let refusal = refusal { try sut.document(from: text) }
 
         // Then
-        #expect(refusal?.message == "a parameter written as a pair holds its type, or nothing")
-        #expect(refusal?.position == Origin.Position(line: 3, column: 19))
+        #expect(refusal?.message == "a parameter written as a pair holds its type, or nothing. \(write)")
+        #expect(refusal?.position == position)
     }
     
     // MARK: - Public
