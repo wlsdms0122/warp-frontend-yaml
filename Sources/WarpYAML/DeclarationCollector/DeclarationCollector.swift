@@ -228,7 +228,12 @@ struct DeclarationCollector {
                 return (pair.key, nil)
 
             default:
-                throw AuthoringError("a parameter written as a pair holds its type, or nothing", at: parameter)
+                let type = pair.value[typeKey]?.stringValue ?? "T"
+
+                throw AuthoringError(
+                    "a parameter written as a pair holds its type, or nothing. Write '\(pair.key): \(type)'",
+                    at: parameter
+                )
             }
         }
 
