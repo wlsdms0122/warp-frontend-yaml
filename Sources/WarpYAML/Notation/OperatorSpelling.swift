@@ -7,16 +7,17 @@
 
 import Foundation
 
-// A call written as an operator. `{ of: <expression>, <operator>: <expression> }`
-// calls the operator's procedure with the subject first and the operand
-// second, and `{ <operator>: <expression> }` calls it with what is written
-// under the key alone. A connective takes a list of expressions, and a
-// spelling against a fixed operand takes its expression alone. Read wherever
-// an expression is, and spent before a document is written.
-//
-// A key the table does not hold is sent as written, beside a subject or
-// alone: `{ of: x, Standard.Text.contains: y }` and `{ greet: x }`. Alone, a
-// mapping of one key is a spelling where the key is a name.
+/// A call written as an operator. `{ of: <expression>, <operator>: <expression> }`
+/// calls the operator's procedure with the subject first and the operand
+/// second, and `{ <operator>: <expression> }` calls it with what is written
+/// under the key alone. A connective takes a list of expressions, and a
+/// spelling against a fixed operand takes its expression alone. The procedure's
+/// parameters after those, where all of them are Optional, are handed `null`.
+/// Read wherever an expression is, and spent before a document is written.
+///
+/// A key the table does not hold is sent as written, beside a subject or
+/// alone: `{ of: x, Standard.Text.contains: y }` and `{ greet: x }`. Alone, a
+/// mapping of one key is a spelling where the key is a name.
 struct OperatorSpelling {
     // MARK: - Property
     // The subject beside an operator key, handed first whatever the
@@ -78,7 +79,7 @@ struct OperatorSpelling {
 
         // The subject first where the text writes one, then the operand.
         let given = [subject, operand].compactMap { tree in tree }
-        let arguments: [Tree] = switch spelling.form {
+        let sides: [Tree] = switch spelling.form {
         case .connective:
             [try Self.deferred(operand, by: key)]
 
@@ -91,6 +92,9 @@ struct OperatorSpelling {
         case .unary, .binary, .either:
             given
         }
+
+        let omitted = naming.optionalCount(past: sides.count, of: spelling.procedure)
+        let arguments = sides + Array(repeating: .null, count: omitted)
 
         return mapping.holding(
             .dictionary([

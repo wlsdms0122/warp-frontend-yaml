@@ -150,6 +150,15 @@ struct Declarations: Sendable {
         }
     }
 
+    /// How many parameters the callee has past the first `count`, where every
+    /// one of them is Optional, and zero where one is not or the table does
+    /// not declare the callee.
+    func optionalCount(past count: Int, of callee: Name) -> Int {
+        let left = signatures[callee]?.parameters.dropFirst(count) ?? []
+
+        return left.allSatisfy { parameter in parameter.type?.isOptional == true } ? left.count : 0
+    }
+
     // These declarations with what a document's tree declares: its types,
     // contracts, procedures, the members and type members it gives under
     // `types` and `extensions`, and its contracts' procedures.
