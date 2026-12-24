@@ -980,6 +980,56 @@ struct YAMLFrontendTests {
         #expect(documents[0] == documents[1])
     }
 
+    @Test("a parameter of an alias of an Optional left out is handed null, however the call leaves it out", arguments: [
+        ("{ call: { procedure: ask, arguments: { prompt: hi } } }", "{ call: { procedure: ask, arguments: [ hi, null ] } }"),
+        ("{ ask: hi }", "{ call: { procedure: ask, arguments: [ hi, null ] } }"),
+        ("{ call: { procedure: wait } }", "{ call: { procedure: wait, arguments: [ null ] } }")
+    ])
+    func anAliasOfAnOptionalLeftOutIsHandedNull(written: String, spent: String) throws {
+        // Given. The text uses `Lib`, whose signatures name an alias of `Other`
+        let frontend = try sut.depending(on: [
+            .text("""
+            name: Lib
+            uses: [ Other ]
+            procedures:
+              ask: { access: public, parameters: [ prompt: String, limit: Maybe ], returns: String, result: x }
+              wait: { access: public, parameters: [ limit: Maybe ], returns: String, result: x }
+            """, module: "Lib"),
+            .interface(Data("(interface \"0.1\")\n(type Other.Maybe (optional Int))".utf8), module: "Other")
+        ])
+
+        // When
+        let documents = try [written, spent].map { call in
+            try frontend.document(from: """
+            uses: [ Lib ]
+            procedures:
+              entry:
+                returns: String
+                result: \(call)
+            """).document
+        }
+
+        // Then
+        #expect(documents[0] == documents[1])
+    }
+
+    @Test("a text names no alias of a module it does not use, which a signature it calls names")
+    func anAliasOfAModuleNotUsedIsNotNamed() throws {
+        // Given
+        let frontend = try sut.depending(on: [
+            .text("name: Lib\nuses: [ Other ]\nprocedures: { ask: { parameters: [ limit: Maybe ] } }", module: "Lib"),
+            .text("name: Other\ntypes: { Maybe: \"Int?\" }", module: "Other")
+        ])
+
+        // When
+        let refused = refusal {
+            try frontend.document(from: "uses: [ Lib ]\nprocedures: { entry: { parameters: [ limit: Other.Maybe ] } }")
+        }
+
+        // Then
+        #expect(refused?.message == "no module the text uses declares 'Other.Maybe'. Other declares it: write Other under uses")
+    }
+
     @Test("a `break` and a `continue` stay leaves beside a dependency's procedures of their keys' names")
     func aLeaveIsNoCallOfADependencysProcedure() throws {
         // Given

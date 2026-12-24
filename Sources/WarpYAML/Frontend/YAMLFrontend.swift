@@ -368,7 +368,9 @@ public struct YAMLFrontend: Sendable {
             claimed.formUnion(claims[name] ?? [])
         }
 
-        return (use.text, reached, claimed)
+        let handed = modules.sorted { first, second in first.key < second.key }.map(\.value)
+
+        return (use.text, reached.reading(aliasesOf: handed), claimed)
     }
 
     // The texts of one module, each spent, laid into the module's document
