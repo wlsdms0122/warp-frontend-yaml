@@ -144,6 +144,12 @@ struct Naming: Sendable {
         return try? Name("\(prefix).\(name)")
     }
 
+    /// How many Optional parameters a call handing the first `count` leaves
+    /// out, as `Declarations` counts them, the procedure by its full name.
+    func optionalCount(past count: Int, of procedure: Name) -> Int {
+        declarations.optionalCount(past: count, of: procedure)
+    }
+
     // A type with each name of a type in it written in full, by this
     // reading of the text's names. `Self` and what is named through it are
     // the conforming type's, and a name the reading does not know stands as

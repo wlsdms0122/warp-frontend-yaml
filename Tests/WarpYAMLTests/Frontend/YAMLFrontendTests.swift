@@ -952,6 +952,34 @@ struct YAMLFrontendTests {
         #expect(frontend.shadowing("format", as: .procedure).isKeyword)
     }
 
+    @Test("a dependency's procedure is called by its first argument alone where the rest are Optional or have a default")
+    func aDependencysProcedureIsCalledByItsFirstArgument() throws {
+        // Given
+        let frontend = try sut.depending(on: [.text("""
+        name: Lib
+        procedures:
+          ask:
+            access: public
+            parameters: [ prompt: String, files: { type: Array<String>, default: [] }, seconds: Int? ]
+            returns: String
+            result: { ref: prompt }
+        """, module: "Lib")])
+
+        // When
+        let documents = try ["{ ask: hello }", "{ call: { procedure: ask, arguments: { prompt: hello } } }"].map { call in
+            try frontend.document(from: """
+            uses: [Lib]
+            procedures:
+              entry:
+                returns: String
+                result: \(call)
+            """).document
+        }
+
+        // Then
+        #expect(documents[0] == documents[1])
+    }
+
     @Test("a `break` and a `continue` stay leaves beside a dependency's procedures of their keys' names")
     func aLeaveIsNoCallOfADependencysProcedure() throws {
         // Given

@@ -133,6 +133,28 @@ struct ExpressionSugarTests {
         """, declaring: "App.count: {}"))))
     }
 
+    @Test("an operator mapping hands null to the parameters after its sides, where all of those are Optional", arguments: [
+        ("{ App.ask: hi }", "{ call: { procedure: App.ask, arguments: [ hi, null, null ] } }"),
+        ("{ ask: hi }", "{ call: { procedure: App.ask, arguments: [ hi, null, null ] } }"),
+        ("{ of: hi, ask: 3 }", "{ call: { procedure: App.ask, arguments: [ hi, 3, null ] } }"),
+        ("{ name: hi }", "{ call: { procedure: App.name, arguments: [ hi ] } }"),
+        ("{ of: hi, name: 3 }", "{ call: { procedure: App.name, arguments: [ hi, 3 ] } }"),
+        ("{ send: hi }", "{ call: { procedure: App.send, arguments: [ hi ] } }"),
+        ("{ call: { procedure: App.ask, arguments: [ hi ] } }", "{ call: { procedure: App.ask, arguments: [ hi ] } }")
+    ])
+    func theOptionalRestIsHandedNull(written: String, spent: String) throws {
+        // Given
+        let declarations = try Declarations().adding(try parser.parse("""
+        procedures:
+          App.ask: { parameters: [ { name: prompt, type: String }, { name: times, type: Int? }, { name: note, type: String? } ] }
+          App.name: { parameters: [ { name: of, type: String } ] }
+          App.send: { parameters: [ { name: words, type: String }, { name: times, type: Int? }, { name: to, type: String } ] }
+        """))
+
+        // When / Then
+        #expect(try self.spent(written, reading: declarations) == (try parser.parse(document(holding: spent))))
+    }
+
     @Test("a mapping that is no shorthand is left as written")
     func aMappingThatIsNoShorthandIsLeft() throws {
         // Given / When / Then. A form of the document and a form's key beside
@@ -290,9 +312,13 @@ struct ExpressionSugarTests {
         """
     }
 
-    private func spent(_ expression: String, declaring: String = "") throws -> Tree {
+    private func spent(
+        _ expression: String,
+        declaring: String = "",
+        reading declarations: Declarations = Declarations()
+    ) throws -> Tree {
         let text = try parser.parse(text(holding: expression, declaring: declaring))
-        let naming = try Naming(of: text, reading: Declarations())
+        let naming = try Naming(of: text, reading: declarations)
 
         return try ExpressionSugar(reading: naming).spent(try naming.prefixed(text))
     }
