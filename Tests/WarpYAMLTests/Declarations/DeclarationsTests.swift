@@ -215,6 +215,61 @@ struct DeclarationsTests {
         #expect(untyped?.message == "'Lib.shout' takes suffix, Any, which this call does not name")
     }
 
+    @Test("a parameter left out is Optional where the type its alias comes to is", arguments: [
+        ("Lib.Maybe", true),
+        ("Lib.Deep", true),
+        ("Other.Maybe", true),
+        ("Lib.Far", true),
+        ("Lib.Box.Held", true),
+        ("Lib.Wrapper<Int>.Held", true),
+        ("Lib.Wrapper<Lib.Maybe>.Item", true),
+        ("Lib.Wrapper<Lib.Wrapper<Int?>.Item>.Item", true),
+        ("Lib.Wrapper<Lib.Word>.Kept", true),
+        ("Lib.Word", false),
+        ("Lib.Box", false),
+        ("Lib.Round", false),
+        ("Lib.Wrapper<Int>.Item", false),
+        ("Lib.Wrapper<Int>.Grow", false),
+        ("Lib.Wrapper<Int>.Kept", false),
+        ("Lib.Wrapper.Held", false),
+        ("Lib.Maybe<Int>", false),
+        ("Array<Lib.Maybe>", false),
+        ("inout Lib.Maybe", false),
+        ("Nobody.Maybe", false)
+    ])
+    func anAliasIsReadAsTheTypeItComesTo(type: String, isOptional: Bool) throws {
+        // Given. `Other` is handed and not used
+        let parser = YAMLParser()
+        let other = try Declarations().adding(try parser.parse("types: { Other.Maybe: \"Int?\" }"))
+        let sut = try Declarations().adding(try parser.parse("""
+        types:
+          Lib.Maybe: "Int?"
+          Lib.Deep: Lib.Maybe
+          Lib.Far: Other.Maybe
+          Lib.Word: String
+          Lib.Round: Lib.Trip
+          Lib.Trip: Lib.Round
+          Lib.Box: { struct: { item: Int }, types: { Held: "Int?" } }
+          Lib.Wrapper:
+            typeParameters: [ T ]
+            struct: { item: some T }
+            types: { Held: "some T?", Item: some T, Grow: "Lib.Wrapper<Array<some T>>.Grow" }
+        extensions:
+          "Lib.Wrapper<String>": { types: { Kept: "Int?" } }
+        procedures:
+          Lib.ask: { parameters: [ { name: of, type: String }, { name: held, type: "\(type)" } ] }
+        """)).reading(aliasesOf: [other])
+
+        // When
+        let count = sut.optionalCount(past: 1, of: "Lib.ask")
+        let arguments = try? sut.arguments(["of": "hi"], to: "Lib.ask")
+
+        // Then
+        #expect(count == (isOptional ? 1 : 0))
+        #expect(arguments?.map(\.argument) == (isOptional ? ["hi", nil] : nil))
+        #expect(!sut.declares("Other.Maybe"))
+    }
+
     @Test("a callee the table does not declare matches nothing")
     func anUndeclaredCalleeMatchesNothing() throws {
         // Given

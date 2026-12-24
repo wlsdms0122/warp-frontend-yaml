@@ -47,6 +47,12 @@ struct Declarations: Sendable {
     // gives, with the head it is given under.
     private let aliases: [Name: Alias]
 
+    /// The aliases of every module the front end is handed, by full name. A
+    /// signature a text calls may name one of a module the text does not use,
+    /// so whether a parameter is Optional is read through these as well. None
+    /// of them is declared here.
+    private let handedAliases: [Name: Alias]
+
     // The full names of the private procedures of another text of the
     // module, which this table does not declare.
     private let concealed: Set<Name>
@@ -54,18 +60,20 @@ struct Declarations: Sendable {
     // MARK: - Initializer
     // No declarations.
     init() {
-        self.init(signatures: [:], shortNames: [:], aliases: [:], concealed: [])
+        self.init(signatures: [:], shortNames: [:], aliases: [:], handedAliases: [:], concealed: [])
     }
 
     private init(
         signatures: [Name: ProcedureSignature],
         shortNames: [Space: [Name: Set<Name>]],
         aliases: [Name: Alias],
+        handedAliases: [Name: Alias],
         concealed: Set<Name>
     ) {
         self.signatures = signatures
         self.shortNames = shortNames
         self.aliases = aliases
+        self.handedAliases = handedAliases
         self.concealed = concealed
     }
 
@@ -81,17 +89,9 @@ struct Declarations: Sendable {
     // the type member is given under. Nothing where the spelling is no
     // alias, or the head does not take what it applies.
     func alias(_ type: TypeSpelling) -> TypeSpelling? {
-        switch type {
-        case let .named(spelling, arguments: []):
-            alias(spelling, under: [])
+        guard let (name, arguments) = Self.mention(type) else { return nil }
 
-        case let .member(applied, name):
-            applied.extendedType.flatMap { owner in alias("\(owner).\(name)", under: applied.arguments) }
-
-        case .named, .array, .dictionary, .optional, .composition, .parameter, .inout, .variable, .procedure,
-            .unsaidProcedure:
-            nil
-        }
+        return aliases[name]?.type(under: arguments)
     }
 
     // The declaration a name stands for in that space: the one it is the
@@ -140,7 +140,7 @@ struct Declarations: Sendable {
         return try parameters.map { parameter throws(AuthoringError) in
             if let argument = named[parameter.name] { return (parameter.name, argument) }
 
-            guard parameter.type?.isOptional == true else {
+            guard isOptional(parameter) else {
                 let type = parameter.type?.spelling ?? "Any"
 
                 throw AuthoringError("'\(callee)' takes \(parameter.name), \(type), which this call does not name")
@@ -156,7 +156,7 @@ struct Declarations: Sendable {
     func optionalCount(past count: Int, of callee: Name) -> Int {
         let left = signatures[callee]?.parameters.dropFirst(count) ?? []
 
-        return left.allSatisfy { parameter in parameter.type?.isOptional == true } ? left.count : 0
+        return left.allSatisfy(isOptional) ? left.count : 0
     }
 
     // These declarations with what a document's tree declares: its types,
@@ -243,7 +243,13 @@ struct Declarations: Sendable {
             }
         }
 
-        return Declarations(signatures: signatures, shortNames: shortNames, aliases: aliases, concealed: concealed)
+        return Declarations(
+            signatures: signatures,
+            shortNames: shortNames,
+            aliases: aliases,
+            handedAliases: handedAliases,
+            concealed: concealed
+        )
     }
 
     // These declarations and another table's, as one table, these where
@@ -255,7 +261,22 @@ struct Declarations: Sendable {
                 mine.merging(theirs) { names, others in names.union(others) }
             },
             aliases: aliases.merging(other.aliases) { mine, _ in mine },
+            handedAliases: handedAliases.merging(other.handedAliases) { mine, _ in mine },
             concealed: concealed.union(other.concealed)
+        )
+    }
+
+    /// These declarations, reading whether a parameter is Optional through
+    /// the aliases of these modules as well, and declaring none of them.
+    func reading(aliasesOf modules: [Declarations]) -> Declarations {
+        Declarations(
+            signatures: signatures,
+            shortNames: shortNames,
+            aliases: aliases,
+            handedAliases: modules.reduce(into: handedAliases) { aliases, module in
+                aliases.merge(module.aliases) { mine, _ in mine }
+            },
+            concealed: concealed
         )
     }
 
@@ -268,6 +289,7 @@ struct Declarations: Sendable {
             signatures: signatures.filter { name, _ in hidden[name] == nil },
             shortNames: shortNames,
             aliases: aliases,
+            handedAliases: handedAliases,
             concealed: concealed.union(hidden.keys)
         )
     }
@@ -308,17 +330,56 @@ struct Declarations: Sendable {
             shortNames[.type, default: [:]][Self.lastIdentifier(of: type), default: []].insert(type)
         }
 
-        return Declarations(signatures: signatures, shortNames: shortNames, aliases: aliases, concealed: concealed)
+        return Declarations(
+            signatures: signatures,
+            shortNames: shortNames,
+            aliases: aliases,
+            handedAliases: handedAliases,
+            concealed: concealed
+        )
     }
 
     // MARK: - Private
-    // The type an alias's full name spells under the types a spelling
-    // applies, and nothing where none is declared or its head does not take
-    // them.
-    private func alias(_ spelling: String, under arguments: [TypeSpelling]) -> TypeSpelling? {
-        guard let name = try? Name(spelling) else { return nil }
+    /// Whether a call leaving the parameter out hands it `null`: its type's
+    /// underlying type is an Optional.
+    private func isOptional(_ parameter: ProcedureParameter) -> Bool {
+        parameter.type.map { type in underlying(type).isOptional } ?? false
+    }
 
-        return aliases[name]?.type(under: arguments)
+    /// The type an alias comes to, through every alias on the way, and any
+    /// other type itself. The types an alias is read under are read first, so
+    /// one in `read` met again comes back to itself, and stands as it is.
+    private func underlying(_ type: TypeSpelling, through read: Set<Name> = []) -> TypeSpelling {
+        guard
+            let (name, arguments) = Self.mention(type),
+            !read.contains(name),
+            let alias = aliases[name] ?? handedAliases[name],
+            let aliased = alias.type(under: arguments.map { argument in underlying(argument, through: read) })
+        else {
+            return type
+        }
+
+        return underlying(aliased, through: read.union([name]))
+    }
+
+    /// The full name an alias of this spelling is declared under, with the
+    /// types it is read under: a name applying no types, and a type member's
+    /// after an applied type under the types between the brackets. Nothing
+    /// for a type no alias is spelled as.
+    private static func mention(_ type: TypeSpelling) -> (name: Name, arguments: [TypeSpelling])? {
+        switch type {
+        case let .named(spelling, arguments: []):
+            (try? Name(spelling)).map { name in (name, []) }
+
+        case let .member(applied, member):
+            applied.extendedType
+                .flatMap { owner in try? Name("\(owner).\(member)") }
+                .map { name in (name, applied.arguments) }
+
+        case .named, .array, .dictionary, .optional, .composition, .parameter, .inout, .variable, .procedure,
+            .unsaidProcedure:
+            nil
+        }
     }
 
     // The head a struct's or an enum's declaration gives its members under:
