@@ -231,76 +231,79 @@ indirect enum TypeSpelling: Sendable, Hashable {
         }
     }
 
-    // The same type with each type parameter `types` holds a type for read as
-    // that type: `some T` as the type, and `some T.Item` as the type's type
-    // member `Item`. A type parameter it holds none for stands.
-    func substituting(_ types: [String: TypeSpelling]) -> TypeSpelling {
+    /// The same type with each type it holds put through `transform`: what a
+    /// name is applied to, an element, a payload, a parameter and a return
+    /// type among them.
+    func mapParts<Failure: Error>(
+        _ transform: (TypeSpelling) throws(Failure) -> TypeSpelling
+    ) throws(Failure) -> TypeSpelling {
         switch self {
         case let .named(name, arguments):
-            .named(name, arguments: arguments.map { type in type.substituting(types) })
+            return .named(name, arguments: try arguments.map(transform))
 
         case let .array(element):
-            .array(element.substituting(types))
+            return .array(try transform(element))
 
         case let .dictionary(key, value):
-            .dictionary(key: key.substituting(types), value: value.substituting(types))
+            return .dictionary(key: try transform(key), value: try transform(value))
 
         case let .member(applied, name):
-            .member(applied.substituting(types), name: name)
+            return .member(try transform(applied), name: name)
 
         case let .optional(wrapped):
-            .optional(wrapped.substituting(types))
-
-        case let .parameter(name, bounds):
-            Self.substituted(name, bounds: bounds, by: types)
+            return .optional(try transform(wrapped))
 
         case let .inout(type):
-            .inout(type.substituting(types))
+            return .inout(try transform(type))
 
         case let .variable(type):
-            .variable(type.substituting(types))
+            return .variable(try transform(type))
 
         case let .procedure(modifiers, parameters, failing, returns):
-            .procedure(
+            return .procedure(
                 modifiers: modifiers,
-                parameters: parameters.map { type in type.substituting(types) },
+                parameters: try parameters.map(transform),
                 failing: failing,
-                returns: returns.substituting(types)
+                returns: try transform(returns)
             )
 
-        case .composition, .unsaidProcedure:
-            self
+        case .composition, .parameter, .unsaidProcedure:
+            return self
         }
     }
 
-    // MARK: - Private
-    // A type parameter as the type `types` holds for it, its type member
-    // where it names one after a dot, and itself where `types` holds none.
-    private static func substituted(
-        _ name: String,
-        bounds: [String],
-        by types: [String: TypeSpelling]
+    /// The same type with each type parameter `types` holds a type for read as
+    /// that type: `some T` as the type, and `some T.Item` as the type member
+    /// `Item` of the type `underlying` answers for it, `some T.Item.Key` one
+    /// further. A type parameter it holds none for stands.
+    func substituting(
+        _ types: [String: TypeSpelling],
+        resolving underlying: (TypeSpelling) -> TypeSpelling
     ) -> TypeSpelling {
-        if let type = types[name] { return type }
-
-        guard
-            let dot = name.firstIndex(of: "."),
-            let type = types[String(name[..<dot])]
-        else {
-            return .parameter(name, bounds: bounds)
+        guard case let .parameter(name, _) = self else {
+            return mapParts { part in part.substituting(types, resolving: underlying) }
         }
 
-        let member = String(name[name.index(after: dot)...])
+        let names = name.split(separator: ".").map(String.init)
 
-        switch type {
+        guard let type = names.first.flatMap({ parameter in types[parameter] }) else { return self }
+
+        return names.dropFirst().reduce(type) { owner, member in underlying(owner).member(member) }
+    }
+
+    // MARK: - Private
+    /// The type's type member of that name: a name's spelled after a dot, a
+    /// type parameter's an associated type, and any other's after the type.
+    private func member(_ name: String) -> TypeSpelling {
+        switch self {
         case let .named(owner, arguments: []):
-            return .named("\(owner).\(member)", arguments: [])
+            .named("\(owner).\(name)", arguments: [])
 
         case let .parameter(owner, _):
-            return .parameter("\(owner).\(member)", bounds: bounds)
+            .parameter("\(owner).\(name)", bounds: [])
 
         default:
-            return .member(type, name: member)
+            .member(self, name: name)
         }
     }
 

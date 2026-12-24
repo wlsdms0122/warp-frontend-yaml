@@ -27,37 +27,5 @@ struct Alias: Sendable, Hashable {
     }
 
     // MARK: - Public
-    // The type read under the types a spelling applies: each head type
-    // parameter read as the type at its position. Nothing where the head
-    // does not take them: a count apart, or a head type that is no type
-    // parameter and is not the type at its position. Whether a type meets a
-    // type parameter's bounds is not read.
-    func type(under arguments: [TypeSpelling]) -> TypeSpelling? {
-        guard let bindings = bindings(to: arguments) else { return nil }
-
-        return type.substituting(bindings)
-    }
-
     // MARK: - Private
-    // The type each head type parameter is read as, by its name, and nothing
-    // where the head does not take the arguments.
-    private func bindings(to arguments: [TypeSpelling]) -> [String: TypeSpelling]? {
-        guard head.count == arguments.count else { return nil }
-
-        var bindings: [String: TypeSpelling] = [:]
-
-        for (written, argument) in zip(head, arguments) {
-            switch written {
-            case let .parameter(name, _):
-                guard bindings[name, default: argument] == argument else { return nil }
-
-                bindings[name] = argument
-
-            default:
-                guard written == argument else { return nil }
-            }
-        }
-
-        return bindings
-    }
 }

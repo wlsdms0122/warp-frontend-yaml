@@ -226,31 +226,19 @@ struct Elaborator {
     // An expression written straight at a slot of `type`: a closure
     // completed where the slot is a procedure type, and an array's
     // elements, a dictionary's entries and an Optional's payload at what
-    // the slot holds there. An alias is the type it spells, a type member's
-    // after an applied type read under the head it is given under, and one
-    // whose head does not take what it applies leaves the expression as it
-    // is. Each alias is read once on the way through, by its full name, so
-    // one reached again leaves the expression as it is.
-    private func filled(_ expression: Tree, at type: TypeSpelling, through read: Set<Name> = []) -> Tree {
+    // the slot holds there. An alias is the type it comes to, and one that
+    // comes to none leaves the expression as it is.
+    private func filled(_ expression: Tree, at type: TypeSpelling) -> Tree {
+        let type = declarations.underlying(type)
+
         switch type {
-        case .named(_, arguments: []), .member:
-            guard
-                let alias = type.extendedType.flatMap({ spelling in try? Name(spelling) }),
-                !read.contains(alias),
-                let aliased = declarations.alias(type)
-            else {
-                return expression
-            }
-
-            return filled(expression, at: aliased, through: read.union([alias]))
-
         case let .optional(wrapped):
-            return filled(expression, at: wrapped, through: read)
+            return filled(expression, at: wrapped)
 
         case let .array(element):
             guard let elements = expression.arrayValue else { return expression }
 
-            return expression.holding(.array(elements.map { item in filled(item, at: element, through: read) }))
+            return expression.holding(.array(elements.map { item in filled(item, at: element) }))
 
         case let .dictionary(key, value):
             guard let written = expression[Self.dictionaryKey], let entries = written.arrayValue else {
@@ -260,10 +248,7 @@ struct Elaborator {
             let completed = entries.map { entry in
                 guard let pair = entry.arrayValue, pair.count == 2 else { return entry }
 
-                return entry.holding(.array([
-                    filled(pair[0], at: key, through: read),
-                    filled(pair[1], at: value, through: read)
-                ]))
+                return entry.holding(.array([filled(pair[0], at: key), filled(pair[1], at: value)]))
             }
 
             return expression.holding(.dictionary([Self.dictionaryKey: written.holding(.array(completed))]))
@@ -273,7 +258,7 @@ struct Elaborator {
 
             return expression.holding(.dictionary([Self.closureKey: completed(closure, at: type)]))
 
-        case .named, .composition, .parameter, .inout, .variable:
+        case .named, .member, .composition, .parameter, .inout, .variable:
             return expression
         }
     }

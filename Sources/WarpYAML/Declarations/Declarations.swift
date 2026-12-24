@@ -83,15 +83,9 @@ struct Declarations: Sendable {
         signatures[procedure]
     }
 
-    // The type a spelling stands for where it is an alias: a name declared
-    // as one, which applies no types, and a type member's spelling after a
-    // type applied to the types between its brackets, read under the head
-    // the type member is given under. Nothing where the spelling is no
-    // alias, or the head does not take what it applies.
-    func alias(_ type: TypeSpelling) -> TypeSpelling? {
-        guard let (name, arguments) = Self.mention(type) else { return nil }
-
-        return aliases[name]?.type(under: arguments)
+    /// The type an alias of this table comes to, and any other type itself.
+    func underlying(_ type: TypeSpelling) -> TypeSpelling {
+        AliasResolver { name in aliases[name] }.underlying(type)
     }
 
     // The declaration a name stands for in that space: the one it is the
@@ -343,43 +337,9 @@ struct Declarations: Sendable {
     /// Whether a call leaving the parameter out hands it `null`: its type's
     /// underlying type is an Optional.
     private func isOptional(_ parameter: ProcedureParameter) -> Bool {
-        parameter.type.map { type in underlying(type).isOptional } ?? false
-    }
+        let resolver = AliasResolver { name in aliases[name] ?? handedAliases[name] }
 
-    /// The type an alias comes to, through every alias on the way, and any
-    /// other type itself. The types an alias is read under are read first, so
-    /// one in `read` met again comes back to itself, and stands as it is.
-    private func underlying(_ type: TypeSpelling, through read: Set<Name> = []) -> TypeSpelling {
-        guard
-            let (name, arguments) = Self.mention(type),
-            !read.contains(name),
-            let alias = aliases[name] ?? handedAliases[name],
-            let aliased = alias.type(under: arguments.map { argument in underlying(argument, through: read) })
-        else {
-            return type
-        }
-
-        return underlying(aliased, through: read.union([name]))
-    }
-
-    /// The full name an alias of this spelling is declared under, with the
-    /// types it is read under: a name applying no types, and a type member's
-    /// after an applied type under the types between the brackets. Nothing
-    /// for a type no alias is spelled as.
-    private static func mention(_ type: TypeSpelling) -> (name: Name, arguments: [TypeSpelling])? {
-        switch type {
-        case let .named(spelling, arguments: []):
-            (try? Name(spelling)).map { name in (name, []) }
-
-        case let .member(applied, member):
-            applied.extendedType
-                .flatMap { owner in try? Name("\(owner).\(member)") }
-                .map { name in (name, applied.arguments) }
-
-        case .named, .array, .dictionary, .optional, .composition, .parameter, .inout, .variable, .procedure,
-            .unsaidProcedure:
-            nil
-        }
+        return parameter.type.map { type in resolver.underlying(type).isOptional } ?? false
     }
 
     // The head a struct's or an enum's declaration gives its members under:
