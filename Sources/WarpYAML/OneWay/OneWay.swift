@@ -7,16 +7,16 @@
 
 import Foundation
 
-// The last pass: a document says each thing one way (WARP-11), where
-// the passes before it can write a thing another way. A parameter of any
-// type writes no type, so `Any` written out is left out, and `satisfies`,
-// `failing` and a contract's `types` stand in name order, compared by their
-// bytes, since a short name written in full can sort elsewhere. A contract's
-// type is compared by the name it introduces. Then the document says the
-// version this front end writes, the names its program uses as its
-// `imports`, in name order, and the claims it imports, by the type and then
-// by the contract, where there are any. Every other absence and order the
-// text writes stands, for the load to judge.
+/// The last pass: a document says each thing one way (WARP-11), where
+/// the passes before it can write a thing another way. A parameter of any
+/// type writes no type, so `Any` written out is left out, and `satisfies`,
+/// `failing` and a contract's `types` stand in name order, compared by their
+/// bytes, since a short name written in full can sort elsewhere. A contract's
+/// type is compared by the name it introduces. Then the document says the
+/// version this front end writes, the names its program uses as its
+/// `imports`, in name order, and the claims it imports, by the type and then
+/// by the contract, where there are any. Every other absence and order the
+/// text writes stands, for the load to judge.
 struct OneWay {
     // MARK: - Property
     static let version = LanguageVersion(major: 0, minor: 1)
@@ -25,7 +25,7 @@ struct OneWay {
     private static let importsKey = "imports"
     private static let importedClaimsKey = "importedClaims"
 
-    // What this pass writes and no text does.
+    /// What this pass writes and no text does.
     static let writtenKeys = [versionKey, importsKey, importedClaimsKey]
     private static let typeKey = "type"
     private static let failingKey = "failing"
@@ -38,8 +38,8 @@ struct OneWay {
     }
 
     // MARK: - Public
-    // The document as its spend finished it, importing the names its
-    // program uses and the claims it stands on.
+    /// The document as its spend finished it, importing the names its
+    /// program uses and the claims it stands on.
     func written(
         _ document: Tree,
         importing names: [String],
@@ -74,13 +74,13 @@ struct OneWay {
         return ruled.holding(.dictionary(entries))
     }
 
-    // Names in name order by their bytes.
+    /// Names in name order by their bytes.
     static func inNameOrder(_ names: [String]) -> [String] {
         names.sorted(by: precedes)
     }
 
     // MARK: - Private
-    // A parameter written `{ name, type: Any }` as `{ name }`.
+    /// A parameter written `{ name, type: Any }` as `{ name }`.
     private static func anyLeftOut(_ parameter: Tree) -> Tree {
         guard var fields = parameter.dictionaryValue, fields[typeKey]?.stringValue == any else { return parameter }
 
@@ -89,8 +89,8 @@ struct OneWay {
         return parameter.holding(.dictionary(fields))
     }
 
-    // The document with what each type and extension satisfies and each
-    // contract's types in name order.
+    /// The document with what each type and extension satisfies and each
+    /// contract's types in name order.
     private static func declarationsInNameOrder(_ document: Tree) -> Tree {
         guard var entries = document.dictionaryValue else { return document }
 
@@ -111,8 +111,8 @@ struct OneWay {
         return document.holding(.dictionary(entries))
     }
 
-    // The node with the list of names under `key` in name order. A list
-    // holding anything but strings is left for the load.
+    /// The node with the list of names under `key` in name order. A list
+    /// holding anything but strings is left for the load.
     private static func inNameOrder(
         _ node: Tree,
         under key: String,
@@ -139,13 +139,13 @@ struct OneWay {
         first.utf8.lexicographicallyPrecedes(second.utf8)
     }
 
-    // Two names a list introduces, each read up to a `:` written beside it,
-    // `"Item: Hashable"` as `Item`.
+    /// Two names a list introduces, each read up to a `:` written beside it,
+    /// `"Item: Hashable"` as `Item`.
     private static func introducedPrecedes(_ first: String, _ second: String) -> Bool {
         precedes(name(of: first), name(of: second))
     }
 
-    // A name read up to a `:` written beside it.
+    /// A name read up to a `:` written beside it.
     private static func name(of written: String) -> String {
         guard let colon = written.firstIndex(of: ":") else { return written }
 

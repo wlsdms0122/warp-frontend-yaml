@@ -12,9 +12,9 @@ import Testing
 @Suite("Declarations name what a text uses by short names and match its arguments")
 struct DeclarationsTests {
     // MARK: - Property
-    // A module a text uses: a struct with a member, a contract with a
-    // requirement, members given under heads, a procedure spelled under the
-    // struct and one spelled under the contract.
+    /// A module a text uses: a struct with a member, a contract with a
+    /// requirement, members given under heads, a procedure spelled under the
+    /// struct and one spelled under the contract.
     private static let library = """
     (interface "0.1")
     (struct Lib.Card

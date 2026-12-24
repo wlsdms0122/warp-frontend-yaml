@@ -7,7 +7,7 @@
 
 import Foundation
 
-// A word a procedure type is written after, `const` or `isolated`.
+/// A word a procedure type is written after, `const` or `isolated`.
 enum ProcedureModifier: String, Sendable, Hashable {
     case const
     case isolated

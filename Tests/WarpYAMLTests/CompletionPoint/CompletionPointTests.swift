@@ -9,17 +9,17 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// A completion asked in a text being written: the statement at the position
-// is written as what it reads up to there, the statements after it are left
-// out, and where the text still does not spend, the other bodies are read
-// empty.
+/// A completion asked in a text being written: the statement at the position
+/// is written as what it reads up to there, the statements after it are left
+/// out, and where the text still does not spend, the other bodies are read
+/// empty.
 @Suite("What a completion reads")
 struct CompletionPointTests {
     // MARK: - Property
     private let frontend: YAMLFrontend
 
-    // Line 11 is being written, after the dot or before it, and line 13 and
-    // the other procedure do not read.
+    /// Line 11 is being written, after the dot or before it, and line 13 and
+    /// the other procedure do not read.
     private let written = """
     name: Demo
     types:
@@ -39,8 +39,8 @@ struct CompletionPointTests {
           - value: { call: { procedure: none } }
     """
 
-    // Two texts of one module: the first declares what the second's body
-    // calls, and line 8 of the second is being written.
+    /// Two texts of one module: the first declares what the second's body
+    /// calls, and line 8 of the second is being written.
     private static let giving = """
     name: Demo
     procedures:

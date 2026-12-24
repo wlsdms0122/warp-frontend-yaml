@@ -9,8 +9,8 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// An enum written with raw values, spent as cases carrying nothing and the
-// procedures the raw values are written as.
+/// An enum written with raw values, spent as cases carrying nothing and the
+/// procedures the raw values are written as.
 @Suite("The raw values an enum's cases write")
 struct RawValueFormTests {
     // MARK: - Property

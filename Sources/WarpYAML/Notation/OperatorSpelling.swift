@@ -20,11 +20,11 @@ import Foundation
 /// mapping of one key is a spelling where the key is a name.
 struct OperatorSpelling {
     // MARK: - Property
-    // The subject beside an operator key, handed first whatever the
-    // procedure calls it.
+    /// The subject beside an operator key, handed first whatever the
+    /// procedure calls it.
     static let subjectKey = "of"
 
-    // Which operator keys reach a procedure here, and what each reaches.
+    /// Which operator keys reach a procedure here, and what each reaches.
     let operators: [Name: Spelling]
 
     // MARK: - Initializer
@@ -33,18 +33,18 @@ struct OperatorSpelling {
     }
 
     // MARK: - Public
-    // Whether a mapping of this one key is an operator mapping whatever a
-    // text declares: the subject, which is never alone, or a key the table
-    // holds, which alone is the table's.
+    /// Whether a mapping of this one key is an operator mapping whatever a
+    /// text declares: the subject, which is never alone, or a key the table
+    /// holds, which alone is the table's.
     func claims(_ key: String) -> Bool {
         guard let name = try? Name(key) else { return false }
 
         return key == Self.subjectKey || operators[name] != nil
     }
 
-    // The call an operator mapping spells, at the operator key, and nothing
-    // for a mapping this does not claim: one carrying no subject and holding
-    // more than one key, or a key that is no name.
+    /// The call an operator mapping spells, at the operator key, and nothing
+    /// for a mapping this does not claim: one carrying no subject and holding
+    /// more than one key, or a key that is no name.
     func call(of mapping: Tree, reading naming: Naming) throws -> Tree? {
         guard let entries = mapping.dictionaryValue else { return nil }
 
@@ -106,8 +106,9 @@ struct OperatorSpelling {
     }
 
     // MARK: - Private
-    // What the key reaches, read off `naming` as `spelling(of:subject:in:at:)`
-    // reads it off a notation.
+    /// What the key reaches: the declaration `naming` reads it as, or else what
+    /// the table spells. A key both claim is refused where its form does not
+    /// yield to the text, and where it stands alone.
     private func spelling(of key: Name, subject: Bool, reading naming: Naming) throws(AuthoringError) -> Spelling {
         let declared: Name?
 
@@ -138,8 +139,8 @@ struct OperatorSpelling {
         return try formed(operators[key], of: key, subject: subject)
     }
 
-    // The spelling, or the key sent as written where there is none, held to
-    // whether its form takes a subject.
+    /// The spelling, or the key sent as written where there is none, held to
+    /// whether its form takes a subject.
     private func formed(_ spelling: Spelling?, of key: Name, subject: Bool) throws(AuthoringError) -> Spelling {
         let spelling = spelling ?? Spelling(procedure: key, form: .either)
 
@@ -155,8 +156,8 @@ struct OperatorSpelling {
         }
     }
 
-    // Each side of a connective as a closure returning it. The closure's
-    // signature is its slot's, which the closures' pass writes.
+    /// Each side of a connective as a closure returning it. The closure's
+    /// signature is its slot's, which the closures' pass writes.
     private static func deferred(_ sides: Tree, by key: Name) throws -> Tree {
         guard let elements = sides.arrayValue else {
             throw AuthoringError("\(key) takes a list of expressions", at: sides)

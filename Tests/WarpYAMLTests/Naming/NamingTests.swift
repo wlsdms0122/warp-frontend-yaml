@@ -9,8 +9,8 @@ import Foundation
 import Testing
 import WarpYAML
 
-// What `name:` does beyond the declarations: a text mentions its own
-// declarations short, and the document spells them full.
+/// What `name:` does beyond the declarations: a text mentions its own
+/// declarations short, and the document spells them full.
 @Suite("A text names its own declarations short")
 struct NamingTests {
     // MARK: - Property

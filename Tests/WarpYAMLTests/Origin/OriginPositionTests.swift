@@ -9,10 +9,10 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// Every node of a spent tree stands somewhere in the text: where the text
-// wrote it, or, for a node a pass made, where the text wrote what it was made
-// from. Walked over the examples' programs and over texts that make each kind
-// of node the text did not write.
+/// Every node of a spent tree stands somewhere in the text: where the text
+/// wrote it, or, for a node a pass made, where the text wrote what it was made
+/// from. Walked over the examples' programs and over texts that make each kind
+/// of node the text did not write.
 @Suite("Every node of a spent tree carries a position")
 struct OriginPositionTests {
     // MARK: - Property
@@ -227,8 +227,8 @@ struct OriginPositionTests {
 
     // MARK: - Public
     // MARK: - Private
-    // The steps to each node of `tree` that carries no position, written as
-    // the spec writes a place, keys and positions joined by `/`.
+    /// The steps to each node of `tree` that carries no position, written as
+    /// the spec writes a place, keys and positions joined by `/`.
     private func unpositioned(in tree: Tree, at steps: [String] = []) -> [String] {
         let here = tree.position == nil ? [steps.joined(separator: "/")] : []
 

@@ -7,15 +7,15 @@
 
 import Foundation
 
-// The text's first layer: UTF-8 bytes into atoms and lists, knowing nothing
-// of what a list means. Layout is free between tokens; the spelling of a
-// value is not, so a number, a string or bytes written other than its one
-// spelling is refused, each refusal at the line and column it stood at.
+/// The text's first layer: UTF-8 bytes into atoms and lists, knowing nothing
+/// of what a list means. Layout is free between tokens; the spelling of a
+/// value is not, so a number, a string or bytes written other than its one
+/// spelling is refused, each refusal at the line and column it stood at.
 struct ElementReader {
     // MARK: - Property
     private static let whiteSpace: Set<Unicode.Scalar> = [" ", "\t", "\n", "\r"]
 
-    // What ends a bare token besides white space.
+    /// What ends a bare token besides white space.
     private static let delimiters: Set<Unicode.Scalar> = ["(", ")", "\"", "`"]
 
     private static let shortEscapes: [Unicode.Scalar: Unicode.Scalar] = ["\\": "\\", "n": "\n", "r": "\r", "t": "\t"]
@@ -35,9 +35,9 @@ struct ElementReader {
     }
 
     // MARK: - Public
-    // Every element at the top of the text, in order. The lists opened and
-    // not yet closed are held in order, the innermost last, each with where
-    // it began.
+    /// Every element at the top of the text, in order. The lists opened and
+    /// not yet closed are held in order, the innermost last, each with where
+    /// it began.
     mutating func read() throws(AuthoringError) -> [Element] {
         var top: [Element] = []
         var open: [(elements: [Element], start: Origin.Position)] = []
@@ -107,7 +107,7 @@ struct ElementReader {
         }
     }
 
-    // A token written bare: a number, `null`, `true`, `false` or a name.
+    /// A token written bare: a number, `null`, `true`, `false` or a name.
     private mutating func bare() throws(AuthoringError) -> Atom {
         let start = position
         var token = String.UnicodeScalarView()
@@ -135,8 +135,8 @@ struct ElementReader {
         }
     }
 
-    // A number in its one spelling: an integer with no point or exponent, a
-    // floating-point literal with one.
+    /// A number in its one spelling: an integer with no point or exponent, a
+    /// floating-point literal with one.
     private func number(_ spelling: String, at start: Origin.Position) throws(AuthoringError) -> Atom {
         guard spelling.contains(where: { character in character == "." || character == "e" || character == "E" }) else {
             guard let int = Int(spelling), String(int) == spelling else {
@@ -153,7 +153,7 @@ struct ElementReader {
         return .double(double)
     }
 
-    // A name in backticks.
+    /// A name in backticks.
     private mutating func name() throws(AuthoringError) -> Atom {
         let start = position
         let name = try quoted(by: "`")
@@ -163,9 +163,9 @@ struct ElementReader {
         return .name(name)
     }
 
-    // What stands between two of `quote`, its escapes read: `\` before the
-    // quote, `\\`, `\n`, `\r`, `\t`, and `\u` with four lowercase hex digits
-    // for any other control character. Nothing else is escaped.
+    /// What stands between two of `quote`, its escapes read: `\` before the
+    /// quote, `\\`, `\n`, `\r`, `\t`, and `\u` with four lowercase hex digits
+    /// for any other control character. Nothing else is escaped.
     private mutating func quoted(by quote: Unicode.Scalar) throws(AuthoringError) -> String {
         let start = position
         var text = String.UnicodeScalarView()
@@ -229,7 +229,7 @@ struct ElementReader {
         return scalar
     }
 
-    // `x"…"`: lowercase hex, two digits a byte.
+    /// `x"…"`: lowercase hex, two digits a byte.
     private mutating func bytes() throws(AuthoringError) -> [UInt8] {
         let start = position
         var bytes: [UInt8] = []
@@ -264,8 +264,8 @@ struct ElementReader {
         }
     }
 
-    // One scalar on. A line ends at a line feed, a carriage return, or the
-    // two together.
+    /// One scalar on. A line ends at a line feed, a carriage return, or the
+    /// two together.
     private mutating func advance() {
         let passed = scalars[index]
 
@@ -294,10 +294,10 @@ struct ElementReader {
         isDigit(scalar) || ("a"..."f").contains(scalar)
     }
 
-    // A floating-point number's one spelling: the shortest digits that read
-    // back to the same binary64, in the point form when its decimal exponent
-    // k is -5 < k < 16, and otherwise in the exponent form with a sign and at
-    // least two digits.
+    /// A floating-point number's one spelling: the shortest digits that read
+    /// back to the same binary64, in the point form when its decimal exponent
+    /// k is -5 < k < 16, and otherwise in the exponent form with a sign and at
+    /// least two digits.
     private static func spelling(of double: Double) -> String {
         let signed = double.sign == .minus ? "-" : ""
 

@@ -9,8 +9,8 @@ import Foundation
 import Testing
 import WarpYAML
 
-// A conditional with several ways through, written flat and spent as the
-// nested conditionals it is.
+/// A conditional with several ways through, written flat and spent as the
+/// nested conditionals it is.
 @Suite("The cases this notation spells")
 struct CasesFormTests {
     // MARK: - Property

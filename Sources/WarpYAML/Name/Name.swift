@@ -7,18 +7,18 @@
 
 import Foundation
 
-// A name as the specification holds one: written, so never empty, and in
-// Unicode normal form C, so one name has one byte spelling and a
-// declaration and a reference meet only by being the same bytes. Names are
-// ordered by their UTF-8 bytes. Canonical equivalence between two strings
-// in normal form C is byte equality, so a name is equal and hashed by its
-// spelling.
+/// A name as the specification holds one: written, so never empty, and in
+/// Unicode normal form C, so one name has one byte spelling and a
+/// declaration and a reference meet only by being the same bytes. Names are
+/// ordered by their UTF-8 bytes. Canonical equivalence between two strings
+/// in normal form C is byte equality, so a name is equal and hashed by its
+/// spelling.
 public struct Name: Sendable, Hashable, Comparable, CustomStringConvertible {
     // MARK: - Property
     public let spelling: String
 
-    // An identifier as every encoding writes one bare: an ASCII letter or
-    // `_`, then ASCII letters, digits and `_`.
+    /// An identifier as every encoding writes one bare: an ASCII letter or
+    /// `_`, then ASCII letters, digits and `_`.
     public var isIdentifier: Bool {
         guard let first = spelling.utf8.first, Self.isLetter(first) else { return false }
 

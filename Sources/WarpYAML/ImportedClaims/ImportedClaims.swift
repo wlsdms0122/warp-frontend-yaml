@@ -7,15 +7,15 @@
 
 import Foundation
 
-// The claims a document imports: those a piece of a module it uses makes
-// about a type and a contract that piece declares neither of. A document
-// that asks whether a type satisfies a contract reads the contract, and the
-// type where a document declares it, so a claim written beside either is
-// reached with it. A claim written beside neither is reached by nothing the
-// document names, so the document writes it. A piece is what this front end
-// is handed as one: a text, or an interface.
+/// The claims a document imports: those a piece of a module it uses makes
+/// about a type and a contract that piece declares neither of. A document
+/// that asks whether a type satisfies a contract reads the contract, and the
+/// type where a document declares it, so a claim written beside either is
+/// reached with it. A claim written beside neither is reached by nothing the
+/// document names, so the document writes it. A piece is what this front end
+/// is handed as one: a text, or an interface.
 struct ImportedClaims {
-    // One claim: the type, and the contract it satisfies.
+    /// One claim: the type, and the contract it satisfies.
     struct Claim: Sendable, Hashable, Comparable {
         // MARK: - Property
         let type: String
@@ -28,7 +28,7 @@ struct ImportedClaims {
         }
 
         // MARK: - Public
-        // By the type and then by the contract, each by its bytes.
+        /// By the type and then by the contract, each by its bytes.
         static func < (lhs: Claim, rhs: Claim) -> Bool {
             guard lhs.type != rhs.type else { return lhs.contract.utf8.lexicographicallyPrecedes(rhs.contract.utf8) }
 
@@ -46,10 +46,10 @@ struct ImportedClaims {
 
     // MARK: - Initializer
     // MARK: - Public
-    // The claims a piece's declarations make that the piece declares neither
-    // the type nor the contract of, every name in it written in full. A
-    // type's declaration claims about the type it declares, so only an
-    // extension makes one.
+    /// The claims a piece's declarations make that the piece declares neither
+    /// the type nor the contract of, every name in it written in full. A
+    /// type's declaration claims about the type it declares, so only an
+    /// extension makes one.
     static func orphans(of piece: Tree) -> Set<Claim> {
         let declared = keys(of: piece[typesKey]).union(keys(of: piece[contractsKey]))
         var claims: Set<Claim> = []
@@ -67,7 +67,7 @@ struct ImportedClaims {
     }
 
     // MARK: - Private
-    // The keys of a table, and none where it is no dictionary.
+    /// The keys of a table, and none where it is no dictionary.
     private static func keys(of table: Tree?) -> Set<String> {
         Set(table?.dictionaryValue?.keys.map { key in key } ?? [])
     }

@@ -8,11 +8,11 @@
 import Foundation
 import WarpYAML
 
-// A program of the package's `example/` folder: its YAML texts in file-name
-// order, the order they are spent together in, beside the `.warp` bytes
-// `warp-yaml` wrote for them, the program's name with `.warp`, and the module
-// `Host`, the vocabulary the specification's examples are lent, which they
-// use.
+/// A program of the package's `example/` folder: its YAML texts in file-name
+/// order, the order they are spent together in, beside the `.warp` bytes
+/// `warp-yaml` wrote for them, the program's name with `.warp`, and the module
+/// `Host`, the vocabulary the specification's examples are lent, which they
+/// use.
 struct ExampleProgram {
     // MARK: - Property
     private static let root = URL(filePath: #filePath)
@@ -23,7 +23,7 @@ struct ExampleProgram {
 
     let files: [URL]
 
-    // The document the texts are spent into.
+    /// The document the texts are spent into.
     private let document: URL
 
     // MARK: - Initializer
@@ -39,8 +39,8 @@ struct ExampleProgram {
     }
 
     // MARK: - Public
-    // A front end depending on the module `Host`, read from the interface the
-    // specification's examples give.
+    /// A front end depending on the module `Host`, read from the interface the
+    /// specification's examples give.
     static func frontend() throws -> YAMLFrontend {
         let host = try Data(contentsOf: root.appending(path: "warp/example/host.interface.warpt"))
 
@@ -51,7 +51,7 @@ struct ExampleProgram {
         try files.map { file in try String(contentsOf: file, encoding: .utf8) }
     }
 
-    // The bytes written beside the texts.
+    /// The bytes written beside the texts.
     func golden() throws -> Data {
         try Data(contentsOf: document)
     }

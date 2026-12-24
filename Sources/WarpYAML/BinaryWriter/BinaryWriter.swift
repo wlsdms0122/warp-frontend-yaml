@@ -7,11 +7,11 @@
 
 import Foundation
 
-// A tree as WARP-6's `.warp`: the magic, the format, then the tree as
-// one value, each dictionary's keys in the key order.
+/// A tree as WARP-6's `.warp`: the magic, the format, then the tree as
+/// one value, each dictionary's keys in the key order.
 struct BinaryWriter: Sendable {
     // MARK: - Property
-    // "WARP", then the format version.
+    /// "WARP", then the format version.
     private static let header: [UInt8] = [0x57, 0x41, 0x52, 0x50, 0x01]
 
     // MARK: - Initializer
@@ -28,7 +28,7 @@ struct BinaryWriter: Sendable {
     }
 
     // MARK: - Private
-    // A tag byte, then its payload.
+    /// A tag byte, then its payload.
     private func append(_ tree: Tree, to bytes: inout [UInt8]) throws {
         switch tree.content {
         case .null:
@@ -75,7 +75,7 @@ struct BinaryWriter: Sendable {
         }
     }
 
-    // Unsigned LEB128: seven bits a byte, low bits first.
+    /// Unsigned LEB128: seven bits a byte, low bits first.
     private func append(_ value: UInt64, to bytes: inout [UInt8]) {
         var rest = value
 
@@ -87,7 +87,7 @@ struct BinaryWriter: Sendable {
         bytes.append(UInt8(rest))
     }
 
-    // Its length, then its UTF-8 bytes as written.
+    /// Its length, then its UTF-8 bytes as written.
     private func append(_ string: String, to bytes: inout [UInt8]) {
         let utf8 = Array(string.utf8)
 
@@ -95,8 +95,8 @@ struct BinaryWriter: Sendable {
         bytes.append(contentsOf: utf8)
     }
 
-    // The key order between two strings: the UTF-8 bytes of their composed
-    // spellings.
+    /// The key order between two strings: the UTF-8 bytes of their composed
+    /// spellings.
     private func precedes(_ lhs: String, _ rhs: String) -> Bool {
         lhs.precomposedStringWithCanonicalMapping.utf8
             .lexicographicallyPrecedes(rhs.precomposedStringWithCanonicalMapping.utf8)

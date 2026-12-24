@@ -7,13 +7,13 @@
 
 import Foundation
 
-// The type grammar over one string, in the one spelling's spacing: a string
-// spaced another way, `Array< Int>`, reads as no type. The order of a
-// procedure type's modifiers, a composition's names and a throws clause's
-// failures is read as written.
+/// The type grammar over one string, in the one spelling's spacing: a string
+/// spaced another way, `Array< Int>`, reads as no type. The order of a
+/// procedure type's modifiers, a composition's names and a throws clause's
+/// failures is read as written.
 struct TypeSpellingReader {
     // MARK: - Property
-    // What a name ends at.
+    /// What a name ends at.
     private static let cuts: Set<Unicode.Scalar> = [" ", "<", ">", ",", "(", ")", "?", "&", ":"]
 
     private let string: String
@@ -75,9 +75,9 @@ struct TypeSpellingReader {
         return optionals(try member(of: applied))
     }
 
-    // A type member's name after an applied type's closing bracket, one
-    // identifier ending the name, and the applied type itself where no dot
-    // follows.
+    /// A type member's name after an applied type's closing bracket, one
+    /// identifier ending the name, and the applied type itself where no dot
+    /// follows.
     private mutating func member(of applied: TypeSpelling) throws(AuthoringError) -> TypeSpelling {
         guard consume(".") else { return applied }
 
@@ -88,8 +88,8 @@ struct TypeSpellingReader {
         return .member(applied, name: name)
     }
 
-    // A procedure type's parameters, or a type grouped in parentheses before
-    // its `?`.
+    /// A procedure type's parameters, or a type grouped in parentheses before
+    /// its `?`.
     private mutating func parenthesized() throws(AuthoringError) -> TypeSpelling {
         let listed = try self.listed()
 
@@ -99,8 +99,8 @@ struct TypeSpellingReader {
         return optionals(listed[0])
     }
 
-    // What follows a procedure type's parameters: its throws clause and what
-    // it returns.
+    /// What follows a procedure type's parameters: its throws clause and what
+    /// it returns.
     private mutating func procedure(
         _ modifiers: [ProcedureModifier],
         parameters: [TypeSpelling]
@@ -129,7 +129,7 @@ struct TypeSpellingReader {
         return .names(listed)
     }
 
-    // The types between parentheses, none or more.
+    /// The types between parentheses, none or more.
     private mutating func listed() throws(AuthoringError) -> [TypeSpelling] {
         index += 1
 
@@ -159,7 +159,7 @@ struct TypeSpellingReader {
         return modifiers
     }
 
-    // Types parted by `, ` up to the closing scalar, at least one.
+    /// Types parted by `, ` up to the closing scalar, at least one.
     private mutating func types(closedBy close: String) throws(AuthoringError) -> [TypeSpelling] {
         var types = [try self.type()]
 
@@ -172,7 +172,7 @@ struct TypeSpellingReader {
         return types
     }
 
-    // The names after the first, each after `separator`.
+    /// The names after the first, each after `separator`.
     private mutating func names(joinedBy separator: String) throws(AuthoringError) -> [String] {
         var names: [String] = []
 

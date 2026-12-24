@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Two trees are equal by what they hold, wherever they came from, so a spent
-// tree compares with one written by hand.
+/// Two trees are equal by what they hold, wherever they came from, so a spent
+/// tree compares with one written by hand.
 extension Tree: Hashable {
     // MARK: - Public
     static func == (lhs: Tree, rhs: Tree) -> Bool {

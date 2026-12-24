@@ -7,33 +7,33 @@
 
 import Foundation
 
-// An enum with raw values, written with every case a scalar, its raw value,
-// in the place of the fields it carries. Every raw value is of one type,
-// `String`, `Int`, `Double` or `Bool`, no two cases share one, and the enum
-// takes no type parameters, since its cases carry nothing one stands in:
-//
-//     types:
-//       Level:
-//         enum: { low: "l", high: "h" }
-//
-// The document has no raw value (WARP-93), so the cases carry nothing and
-// the raw values are written as two procedures, the way WARP-93's notes say
-// a source language's raw values are written:
-//
-//     types:
-//       Level:
-//         enum: { low: {}, high: {} }
-//         procedures:
-//           rawValue:                    the member, by a switch over `of`
-//             parameters: [ of: Level ]
-//             returns: String
-//       procedures:
-//         Level.fromRawValue:            the case whose raw value `of` is,
-//           parameters: [ of: String ]   else null
-//           returns: Level?
-//
-// A member takes a value of its type first (WARP-58), so `fromRawValue` is
-// declared under the document's `procedures`, spelled under the enum's key.
+/// An enum with raw values, written with every case a scalar, its raw value,
+/// in the place of the fields it carries. Every raw value is of one type,
+/// `String`, `Int`, `Double` or `Bool`, no two cases share one, and the enum
+/// takes no type parameters, since its cases carry nothing one stands in:
+///
+///     types:
+///       Level:
+///         enum: { low: "l", high: "h" }
+///
+/// The document has no raw value (WARP-93), so the cases carry nothing and
+/// the raw values are written as two procedures, the way WARP-93's notes say
+/// a source language's raw values are written:
+///
+///     types:
+///       Level:
+///         enum: { low: {}, high: {} }
+///         procedures:
+///           rawValue:                    the member, by a switch over `of`
+///             parameters: [ of: Level ]
+///             returns: String
+///       procedures:
+///         Level.fromRawValue:            the case whose raw value `of` is,
+///           parameters: [ of: String ]   else null
+///           returns: Level?
+///
+/// A member takes a value of its type first (WARP-58), so `fromRawValue` is
+/// declared under the document's `procedures`, spelled under the enum's key.
 struct RawValueForm {
     // MARK: - Property
     private static let rawValueKey = "rawValue"
@@ -51,10 +51,10 @@ struct RawValueForm {
     }
 
     // MARK: - Public
-    // A text's tree with each enum written with raw values spent, before its
-    // names are read, so the procedures it makes are the text's own and take
-    // its `name:` prefix. An enum whose cases are all mappings, and a case
-    // table that is no mapping, are left as written.
+    /// A text's tree with each enum written with raw values spent, before its
+    /// names are read, so the procedures it makes are the text's own and take
+    /// its `name:` prefix. An enum whose cases are all mappings, and a case
+    /// table that is no mapping, are left as written.
     func spent(_ document: Tree) throws -> Tree {
         guard var entries = document.dictionaryValue, let types = entries[Self.typesKey]?.dictionaryValue else {
             return document
@@ -125,9 +125,9 @@ struct RawValueForm {
     }
 
     // MARK: - Private
-    // The one type an enum's raw values are of. A case written as no raw
-    // value, a raw value of another type than the first case's, and a raw
-    // value an earlier case has are refused at the case.
+    /// The one type an enum's raw values are of. A case written as no raw
+    /// value, a raw value of another type than the first case's, and a raw
+    /// value an earlier case has are refused at the case.
     private static func rawType(of cases: [(key: String, value: Tree)]) throws -> String {
         var type: String?
         var seen: [Tree.Content: String] = [:]
@@ -159,8 +159,8 @@ struct RawValueForm {
         return type ?? ""
     }
 
-    // The type of a raw value a case writes, and nothing for a case written
-    // as no scalar of those types.
+    /// The type of a raw value a case writes, and nothing for a case written
+    /// as no scalar of those types.
     private static func rawType(of written: Tree) -> String? {
         switch written.content {
         case .string:
@@ -180,8 +180,8 @@ struct RawValueForm {
         }
     }
 
-    // The member returning a value's raw value: a switch over the value, an
-    // arm per case returning its raw value, made at the case.
+    /// The member returning a value's raw value: a switch over the value, an
+    /// arm per case returning its raw value, made at the case.
     private static func rawValue(
         _ cases: [(key: String, value: Tree)],
         of enumeration: String,
@@ -210,9 +210,9 @@ struct RawValueForm {
         ]))
     }
 
-    // The procedure returning the case whose raw value it is handed: a
-    // conditional per case, made at the case, returning its case literal
-    // where the value is its raw value, and `null` past them.
+    /// The procedure returning the case whose raw value it is handed: a
+    /// conditional per case, made at the case, returning its case literal
+    /// where the value is its raw value, and `null` past them.
     private static func fromRawValue(
         _ cases: [(key: String, value: Tree)],
         of enumeration: String,
@@ -242,13 +242,13 @@ struct RawValueForm {
         ]))
     }
 
-    // `{ value: { return: <returned> } }`.
+    /// `{ value: { return: <returned> } }`.
     private static func returning(_ returned: Tree) -> Tree {
         .dictionary(["value": .dictionary(["return": returned])])
     }
 
-    // A procedure the text writes under the name of one this form makes,
-    // refused at what it writes.
+    /// A procedure the text writes under the name of one this form makes,
+    /// refused at what it writes.
     private static func refuseWritten(_ name: String, in procedures: [String: Tree]?) throws {
         guard let written = procedures?[name] else { return }
 
@@ -258,7 +258,7 @@ struct RawValueForm {
         )
     }
 
-    // A mapping's entries in the order the text writes them.
+    /// A mapping's entries in the order the text writes them.
     private static func ordered(_ entries: [String: Tree]) -> [(key: String, value: Tree)] {
         entries.sorted { lhs, rhs in
             let left = lhs.value.position.map { position in [position.line, position.column] } ?? []

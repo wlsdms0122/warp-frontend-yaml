@@ -9,18 +9,18 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// The far end of a refusal: whoever loads or builds a document says which
-// place it refused, as the spec's steps, and the document's origin says which
-// line of the text the author typed it on. Each place here is written by
-// hand, as the steps a load or a build names.
+/// The far end of a refusal: whoever loads or builds a document says which
+/// place it refused, as the spec's steps, and the document's origin says which
+/// line of the text the author typed it on. Each place here is written by
+/// hand, as the steps a load or a build names.
 @Suite("Where the text is")
 struct OriginTests {
     // MARK: - Property
     private let frontend: YAMLFrontend
 
-    // A document with one of everything a place steps through: a
-    // declaration, a parameter, a body, a statement by position, a construct
-    // and an argument.
+    /// A document with one of everything a place steps through: a
+    /// declaration, a parameter, a body, a statement by position, a construct
+    /// and an argument.
     private let written = """
     name: Demo
     procedures:
@@ -872,8 +872,8 @@ struct OriginTests {
 
     // MARK: - Public
     // MARK: - Private
-    // A procedure with two defaults, so its body starts with two bindings
-    // the text did not write.
+    /// A procedure with two defaults, so its body starts with two bindings
+    /// the text did not write.
     private static let defaulted = """
     name: App
     procedures:
@@ -891,8 +891,8 @@ struct OriginTests {
         result: { ref: waited }
     """
 
-    // The steps to the loop a walk is spent into, where the walk is the
-    // first statement of `procedure`.
+    /// The steps to the loop a walk is spent into, where the walk is the
+    /// first statement of `procedure`.
     private static func loop(in procedure: String) -> [Origin.Step] {
         ["procedures", .key(procedure), "body", 0, "value", "conditional", "then", 1, "value", "loop"]
     }

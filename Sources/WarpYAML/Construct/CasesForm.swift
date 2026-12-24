@@ -7,19 +7,19 @@
 
 import Foundation
 
-// A conditional with more than one way through, written flat: the arms in
-// order, each a `when` and its `then`, and an `else` arm last for what runs
-// when no `when` held. The document has one conditional with one `else`, so
-// this is that conditional nested once per arm, and it is spent here.
-//
-//     cases:
-//       - when: <expression>
-//         then: [<statements>]
-//       - when: <expression>
-//         then: [<statements>]
-//       - else: [<statements>]
+/// A conditional with more than one way through, written flat: the arms in
+/// order, each a `when` and its `then`, and an `else` arm last for what runs
+/// when no `when` held. The document has one conditional with one `else`, so
+/// this is that conditional nested once per arm, and it is spent here.
+///
+///     cases:
+///       - when: <expression>
+///         then: [<statements>]
+///       - when: <expression>
+///         then: [<statements>]
+///       - else: [<statements>]
 struct CasesForm {
-    // The keys an arm is written with.
+    /// The keys an arm is written with.
     private enum Key: String, CaseIterable {
         case when
         case then
@@ -34,10 +34,10 @@ struct CasesForm {
     }
 
     // MARK: - Public
-    // A statement whose `value` holds `cases`, with the conditional the arms
-    // are nested into in its place: each arm's conditional at the arm, and
-    // the next arm's in its `else`. The statement keeps its other keys, so a
-    // name on it is the load's to refuse.
+    /// A statement whose `value` holds `cases`, with the conditional the arms
+    /// are nested into in its place: each arm's conditional at the arm, and
+    /// the next arm's in its `else`. The statement keeps its other keys, so a
+    /// name on it is the load's to refuse.
     func spent(_ statement: Tree, holding cases: Tree) throws -> Tree {
         guard let arms = cases.arrayValue else {
             throw AuthoringError("cases is a list of cases, each a `when` and its `then`, or an `else` alone", at: cases)
@@ -100,7 +100,7 @@ struct CasesForm {
     // MARK: - Private
     private static let armShape = "a case is a `when` and its `then`, or an `else` alone"
 
-    // `{ conditional: { when, then, else } }` at an arm.
+    /// `{ conditional: { when, then, else } }` at an arm.
     private func conditional(_ when: Tree, then: Tree, else otherwise: Tree?, at arm: Tree) -> Tree {
         var parts = ["when": when, "then": then]
         parts["else"] = otherwise

@@ -12,8 +12,8 @@ import Testing
 @Suite("A type reads by the type grammar and writes its one spelling")
 struct TypeSpellingTests {
     // MARK: - Property
-    // Strings in the one spelling, from the type grammar's table, one of each
-    // part, and some the grammar reads that the load refuses.
+    /// Strings in the one spelling, from the type grammar's table, one of each
+    /// part, and some the grammar reads that the load refuses.
     private static let spellings = [
         "Int",
         "Any",
@@ -58,7 +58,7 @@ struct TypeSpellingTests {
         "(const Procedure)?"
     ]
 
-    // Strings in no spelling the grammar reads.
+    /// Strings in no spelling the grammar reads.
     private static let refused = [
         "",
         " Int",

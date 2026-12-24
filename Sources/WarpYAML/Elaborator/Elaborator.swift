@@ -7,29 +7,29 @@
 
 import Foundation
 
-// A closure's signature from the slot it stands in. A closure literal
-// standing where a procedure type is written takes from it each part of its
-// signature it leaves out: a parameter written with no type takes the type
-// at its position, and `returns`, `failing`, `const` and `isolated` take the
-// slot's. A parameter written `Any` stands. Anything else the closure writes
-// stands, and whether it fits is the build's. The parameters' names are the
-// closure's own.
-//
-// The slots are read without typing an expression: an argument of a call to
-// a declaration in hand, a `let` or a `var` that writes its type, a
-// module variable that writes its type, and a `return` in a body whose
-// procedure or closure writes its `returns`. An array's element, a dictionary's
-// key and value and an Optional's payload written straight at a slot stand at
-// what the slot holds there, and an alias at the type it spells, a type
-// member's after an applied type under the head it is given under. A position
-// of a callee's procedure type that names one of the callee's type
-// parameters is filled by each call, so it is left to the closure.
+/// A closure's signature from the slot it stands in. A closure literal
+/// standing where a procedure type is written takes from it each part of its
+/// signature it leaves out: a parameter written with no type takes the type
+/// at its position, and `returns`, `failing`, `const` and `isolated` take the
+/// slot's. A parameter written `Any` stands. Anything else the closure writes
+/// stands, and whether it fits is the build's. The parameters' names are the
+/// closure's own.
+///
+/// The slots are read without typing an expression: an argument of a call to
+/// a declaration in hand, a `let` or a `var` that writes its type, a
+/// module variable that writes its type, and a `return` in a body whose
+/// procedure or closure writes its `returns`. An array's element, a dictionary's
+/// key and value and an Optional's payload written straight at a slot stand at
+/// what the slot holds there, and an alias at the type it spells, a type
+/// member's after an applied type under the head it is given under. A position
+/// of a callee's procedure type that names one of the callee's type
+/// parameters is filled by each call, so it is left to the closure.
 struct Elaborator {
     // MARK: - Property
     private static let typeKey = "type"
     private static let valueKey = "value"
 
-    // The document's table of module variables.
+    /// The document's table of module variables.
     private static let variableKey = "var"
 
     private static let callKey = "call"
@@ -50,7 +50,7 @@ struct Elaborator {
     private static let any: TypeSpelling = .named("Any", arguments: [])
     private static let null: TypeSpelling = .named("Null", arguments: [])
 
-    // The declarations a call may name, by full name.
+    /// The declarations a call may name, by full name.
     private let declarations: Declarations
 
     // MARK: - Initializer
@@ -59,9 +59,9 @@ struct Elaborator {
     }
 
     // MARK: - Public
-    // The text's tree with every closure standing in a slot completed. A
-    // closure parameter written with no type takes the slot's, and one
-    // written `Any` stands.
+    /// The text's tree with every closure standing in a slot completed. A
+    /// closure parameter written with no type takes the slot's, and one
+    /// written `Any` stands.
     func completed(_ document: Tree) throws -> Tree {
         try Grammar().rewriting(document) { node, kind in
             switch kind {
@@ -84,8 +84,8 @@ struct Elaborator {
     }
 
     // MARK: - Private
-    // The document with each module variable that writes its type, `{ type,
-    // value }`, holding its start completed at that type.
+    /// The document with each module variable that writes its type, `{ type,
+    /// value }`, holding its start completed at that type.
     private func variables(_ document: Tree) -> Tree {
         guard var entries = document.dictionaryValue, let variables = entries[Self.variableKey] else {
             return document
@@ -111,7 +111,7 @@ struct Elaborator {
         return document.holding(.dictionary(entries))
     }
 
-    // A statement that writes its type, with its value completed at it.
+    /// A statement that writes its type, with its value completed at it.
     private func bound(_ statement: Tree) -> Tree {
         guard
             var fields = statement.dictionaryValue,
@@ -126,8 +126,8 @@ struct Elaborator {
         return statement.holding(.dictionary(fields))
     }
 
-    // A call by its callee's name with its arguments completed at the
-    // callee's parameter types, opened.
+    /// A call by its callee's name with its arguments completed at the
+    /// callee's parameter types, opened.
     private func called(_ expression: Tree) -> Tree {
         guard
             let call = expression[Self.callKey],
@@ -150,9 +150,9 @@ struct Elaborator {
         return expression.holding(.dictionary([Self.callKey: call.holding(.dictionary(fields))]))
     }
 
-    // A procedure or a closure that writes its `returns`, with what each
-    // `return` of its body returns completed at it. A closure in the body
-    // is its own.
+    /// A procedure or a closure that writes its `returns`, with what each
+    /// `return` of its body returns completed at it. A closure in the body
+    /// is its own.
     private func returned(_ procedure: Tree) -> Tree {
         guard
             var fields = procedure.dictionaryValue,
@@ -167,8 +167,8 @@ struct Elaborator {
         return procedure.holding(.dictionary(fields))
     }
 
-    // A body with each `return` in it, and in the bodies of its
-    // constructs, completed at `type`.
+    /// A body with each `return` in it, and in the bodies of its
+    /// constructs, completed at `type`.
     private func returning(_ body: Tree, at type: TypeSpelling) -> Tree {
         guard let statements = body.arrayValue else { return body }
 
@@ -209,8 +209,8 @@ struct Elaborator {
         }))
     }
 
-    // A switch's arms with each `return` in each arm's `then` completed at
-    // `type`.
+    /// A switch's arms with each `return` in each arm's `then` completed at
+    /// `type`.
     private func armsReturning(_ arms: Tree, at type: TypeSpelling) -> Tree {
         guard let cases = arms.dictionaryValue else { return arms }
 
@@ -223,11 +223,11 @@ struct Elaborator {
         }))
     }
 
-    // An expression written straight at a slot of `type`: a closure
-    // completed where the slot is a procedure type, and an array's
-    // elements, a dictionary's entries and an Optional's payload at what
-    // the slot holds there. An alias is the type it comes to, and one that
-    // comes to none leaves the expression as it is.
+    /// An expression written straight at a slot of `type`: a closure
+    /// completed where the slot is a procedure type, and an array's
+    /// elements, a dictionary's entries and an Optional's payload at what
+    /// the slot holds there. An alias is the type it comes to, and one that
+    /// comes to none leaves the expression as it is.
     private func filled(_ expression: Tree, at type: TypeSpelling) -> Tree {
         let type = declarations.underlying(type)
 
@@ -263,10 +263,10 @@ struct Elaborator {
         }
     }
 
-    // A closure with each part of its signature it leaves out taken from a
-    // procedure type: a parameter with no type the type at its position,
-    // and `returns`, `failing`, `const` and `isolated`. A part the slot says
-    // nothing of, `Any`, `Null`, no failure, stays out.
+    /// A closure with each part of its signature it leaves out taken from a
+    /// procedure type: a parameter with no type the type at its position,
+    /// and `returns`, `failing`, `const` and `isolated`. A part the slot says
+    /// nothing of, `Any`, `Null`, no failure, stays out.
     private func completed(_ closure: Tree, at type: TypeSpelling) -> Tree {
         guard var fields = closure.dictionaryValue else { return closure }
 
@@ -334,9 +334,9 @@ struct Elaborator {
         return closure.holding(.dictionary(fields))
     }
 
-    // A callee's parameter type with each position of a procedure type in it
-    // that names a type parameter left out: `Any` for a parameter and `Null`
-    // for what it returns. Each call fills those, so the closure does.
+    /// A callee's parameter type with each position of a procedure type in it
+    /// that names a type parameter left out: `Any` for a parameter and `Null`
+    /// for what it returns. Each call fills those, so the closure does.
     private func opened(_ type: TypeSpelling) -> TypeSpelling {
         switch type {
         case let .array(element):
@@ -361,8 +361,8 @@ struct Elaborator {
         }
     }
 
-    // Whether a type parameter stands anywhere in the type: `some T`,
-    // `Self` or a type `Self` names.
+    /// Whether a type parameter stands anywhere in the type: `some T`,
+    /// `Self` or a type `Self` names.
     private func namesTypeParameter(_ type: TypeSpelling) -> Bool {
         switch type {
         case .parameter:
@@ -385,7 +385,7 @@ struct Elaborator {
         }
     }
 
-    // A type a tree writes, and nothing where it writes none that reads.
+    /// A type a tree writes, and nothing where it writes none that reads.
     private static func type(_ written: Tree) -> TypeSpelling? {
         written.stringValue.flatMap { spelling in try? TypeSpelling(spelling) }
     }

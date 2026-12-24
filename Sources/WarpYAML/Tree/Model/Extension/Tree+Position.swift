@@ -7,18 +7,18 @@
 
 import Foundation
 
-// The way down a tree to what stands at a position of the text. A node holds
-// where it starts and nothing of where it ends, so what stands at a
-// position is the child starting last at or before it, at every depth. In a
-// document spent from several texts, a node holding what more than one text
-// wrote starts, in each text, where the first of that text's nodes in it
-// does.
+/// The way down a tree to what stands at a position of the text. A node holds
+/// where it starts and nothing of where it ends, so what stands at a
+/// position is the child starting last at or before it, at every depth. In a
+/// document spent from several texts, a node holding what more than one text
+/// wrote starts, in each text, where the first of that text's nodes in it
+/// does.
 extension Tree {
     // MARK: - Public
-    // Each step down to the deepest node standing at `position`, with the
-    // node it reaches. Of children starting at one position, the one the
-    // text wrote is taken over one a spend made. Empty where no child starts
-    // at or before the position.
+    /// Each step down to the deepest node standing at `position`, with the
+    /// node it reaches. Of children starting at one position, the one the
+    /// text wrote is taken over one a spend made. Empty where no child starts
+    /// at or before the position.
     func path(to position: Origin.Position, inText text: Int? = nil) -> [(step: Origin.Step, node: Tree)] {
         var path: [(step: Origin.Step, node: Tree)] = []
         var node = self
@@ -59,9 +59,9 @@ extension Tree {
             .map { child, _ in child }
     }
 
-    // Where the node starts in a text: its own position where it stands in
-    // that text, and otherwise where the first node of that text it holds
-    // does.
+    /// Where the node starts in a text: its own position where it stands in
+    /// that text, and otherwise where the first node of that text it holds
+    /// does.
     private func start(inText text: Int?) -> Origin.Position? {
         guard self.text != text else { return position }
 

@@ -7,53 +7,53 @@
 
 import Foundation
 
-// Text in, the `.warp` bytes of its document and their `Origin` out. The
-// text is parsed onto a tree, and each spend is a pass over that tree: an
-// enum's raw values written as its procedures, `uses:` read, `name:` put on
-// the text's own keys, the prose and the defaults taken off, the defaults
-// spent, the statement and expression shorthands spent in one walk, short
-// names written in full, a call's arguments written by name, or none, put
-// in its callee's order, a closure completed from its slot, every name the
-// program uses found, and the document finished the one way, with `warp`
-// where the text writes none, the names its program uses as its `imports` and the
-// claims it stands on as its `importedClaims`. What the text writes beside
-// its declarations is handed back by `documentation(from:)`. The Front loads nothing it writes: whoever loads
-// the bytes refuses what the load refuses, and reads where a refused place
-// stands in the text through the `Origin` handed with them. A refusal of the
-// Front's own is an `AuthoringError` at the position the text wrote, with
-// the text's position among those handed together, and the texts are
-// refused with every such refusal at once, a `TextRefused`.
-//
-// The texts spent together are one module, and one document. Each reads the
-// declarations of its own module, of `Standard` and of the modules it writes
-// under `uses:`, the dependencies this front end is handed, and a name none
-// of them declares is refused where it is written. A text's declarations are
-// read first, so its own procedures are declared beside those it reads, and
-// the whole text is then read against them. What a text declares `private`
-// the module's other texts do not name.
-//
-// A claim a used module makes, written beside neither the type nor the
-// contract it is about, is reached by nothing a document names, so the
-// document imports it: each such claim of every module a text uses, whether
-// or not the text stands on it.
+/// Text in, the `.warp` bytes of its document and their `Origin` out. The
+/// text is parsed onto a tree, and each spend is a pass over that tree: an
+/// enum's raw values written as its procedures, `uses:` read, `name:` put on
+/// the text's own keys, the prose and the defaults taken off, the defaults
+/// spent, the statement and expression shorthands spent in one walk, short
+/// names written in full, a call's arguments written by name, or none, put
+/// in its callee's order, a closure completed from its slot, every name the
+/// program uses found, and the document finished the one way, with `warp`
+/// where the text writes none, the names its program uses as its `imports` and the
+/// claims it stands on as its `importedClaims`. What the text writes beside
+/// its declarations is handed back by `documentation(from:)`. The Front loads nothing it writes: whoever loads
+/// the bytes refuses what the load refuses, and reads where a refused place
+/// stands in the text through the `Origin` handed with them. A refusal of the
+/// Front's own is an `AuthoringError` at the position the text wrote, with
+/// the text's position among those handed together, and the texts are
+/// refused with every such refusal at once, a `TextRefused`.
+///
+/// The texts spent together are one module, and one document. Each reads the
+/// declarations of its own module, of `Standard` and of the modules it writes
+/// under `uses:`, the dependencies this front end is handed, and a name none
+/// of them declares is refused where it is written. A text's declarations are
+/// read first, so its own procedures are declared beside those it reads, and
+/// the whole text is then read against them. What a text declares `private`
+/// the module's other texts do not name.
+///
+/// A claim a used module makes, written beside neither the type nor the
+/// contract it is about, is reached by nothing a document names, so the
+/// document imports it: each such claim of every module a text uses, whether
+/// or not the text stands on it.
 public struct YAMLFrontend: Sendable {
     // MARK: - Property
     private static let standardModule: Name = "Standard"
 
     private let parser: YAMLParser
 
-    // `Standard`'s declarations, which every text reads.
+    /// `Standard`'s declarations, which every text reads.
     private let standard: Declarations
 
-    // The declarations of each module a text may use, by its name.
+    /// The declarations of each module a text may use, by its name.
     private let modules: [Name: Declarations]
 
-    // The claims each module makes that a document using it imports, by the
-    // module's name, `Standard`'s among them.
+    /// The claims each module makes that a document using it imports, by the
+    /// module's name, `Standard`'s among them.
     private let claims: [Name: Set<ImportedClaims.Claim>]
 
     // MARK: - Initializer
-    // Reading against `Standard`'s declarations.
+    /// Reading against `Standard`'s declarations.
     public init() throws {
         let interface = try InterfaceReader().read(Data(Declarations.standardInterface.utf8))
 
@@ -80,9 +80,9 @@ public struct YAMLFrontend: Sendable {
         try document(from: try Self.refusing { try parser.utf8(of: data) })
     }
 
-    // What the text says beside its declarations, by the names its document
-    // declares them by: a procedure's `description` and a parameter's `hint`.
-    // Read off the declarations, with no body spent.
+    /// What the text says beside its declarations, by the names its document
+    /// declares them by: a procedure's `description` and a parameter's `hint`.
+    /// Read off the declarations, with no body spent.
     public func documentation(from text: String) throws -> Documentation {
         try Self.refusing {
             let (parsed, reached, _) = try reaching(try read(text))
@@ -99,11 +99,11 @@ public struct YAMLFrontend: Sendable {
         try documentation(from: try Self.refusing { try parser.utf8(of: data) })
     }
 
-    // The texts of one module, spent into the module's document's bytes and
-    // their `Origin`. A text names another's declarations as it names its
-    // own. A refusal, and a place the `Origin` reads, says which text it
-    // stands in, by its position among those handed. A module is written in
-    // one text or more, so none is refused.
+    /// The texts of one module, spent into the module's document's bytes and
+    /// their `Origin`. A text names another's declarations as it names its
+    /// own. A refusal, and a place the `Origin` reads, says which text it
+    /// stands in, by its position among those handed. A module is written in
+    /// one text or more, so none is refused.
     public func document(from texts: [String]) throws -> (document: Data, origin: Origin) {
         try Self.refusing {
             guard !texts.isEmpty else { throw AuthoringError("a module is written in one text or more") }
@@ -114,11 +114,11 @@ public struct YAMLFrontend: Sendable {
         }
     }
 
-    // This front end with these modules as well, for a text to use. Every
-    // dependency handed under one name is a part of one module, and a module
-    // this front end already has gains them. A YAML text handed is not
-    // spent: its declarations are read against those of every module
-    // handed. A refusal says which of them it stands in.
+    /// This front end with these modules as well, for a text to use. Every
+    /// dependency handed under one name is a part of one module, and a module
+    /// this front end already has gains them. A YAML text handed is not
+    /// spent: its declarations are read against those of every module
+    /// handed. A refusal says which of them it stands in.
     public func depending(on dependencies: [Dependency]) throws -> YAMLFrontend {
         try Self.refusing {
             var held = modules
@@ -161,18 +161,18 @@ public struct YAMLFrontend: Sendable {
         }
     }
 
-    // What a completion at `position` of a text being written reads. The
-    // statement or the construct's condition standing there is written as
-    // what it reads, and where the text still does not spend, the procedure
-    // holding it is read with every other body empty. A position in no
-    // procedure's body is refused there.
+    /// What a completion at `position` of a text being written reads. The
+    /// statement or the construct's condition standing there is written as
+    /// what it reads, and where the text still does not spend, the procedure
+    /// holding it is read with every other body empty. A position in no
+    /// procedure's body is refused there.
     public func completion(at position: Origin.Position, in text: String) throws -> Completion {
         try Self.refusing { try completion(at: position, inText: 0, of: [(nil, try read(text))]) }
     }
 
-    // The same, at `position` of the text at `index` among the texts of one
-    // module, each naming the others' declarations. Where the module still
-    // does not spend, the others are read with every body empty.
+    /// The same, at `position` of the text at `index` among the texts of one
+    /// module, each naming the others' declarations. Where the module still
+    /// does not spend, the others are read with every body empty.
     public func completion(at position: Origin.Position, inText index: Int, of texts: [String]) throws -> Completion {
         try Self.refusing {
             guard texts.indices.contains(index) else {
@@ -185,11 +185,11 @@ public struct YAMLFrontend: Sendable {
         }
     }
 
-    // What a declaration of this name in that space shadows for a text
-    // using every module this front end depends on: the declarations the text
-    // names by it, and, for a procedure, whether this notation reads a
-    // one-key mapping under it as its own, where a value is wanted or under
-    // a statement's `value`.
+    /// What a declaration of this name in that space shadows for a text
+    /// using every module this front end depends on: the declarations the text
+    /// names by it, and, for a procedure, whether this notation reads a
+    /// one-key mapping under it as its own, where a value is wanted or under
+    /// a statement's `value`.
     public func shadowing(_ name: Name, as space: Space) -> Shadowing {
         let key = name.spelling
         let everything = every(modules)
@@ -202,19 +202,19 @@ public struct YAMLFrontend: Sendable {
     }
 
     // MARK: - Private
-    // A text's tree with its enums' raw values spent, so every pass after,
-    // the declarations collected off it among them, reads the procedures
-    // they are written as.
+    /// A text's tree with its enums' raw values spent, so every pass after,
+    /// the declarations collected off it among them, reads the procedures
+    /// they are written as.
     private func read(_ text: String) throws -> Tree {
         try RawValueForm().spent(try parser.parse(text))
     }
 
-    // Parsed texts, one module, spent into its document's bytes and their
-    // `Origin`, its declarations shadowing those each text uses. Each text
-    // is spent on its own and the texts are then laid into one document.
-    // Declarations that do not read are refused alone. Once they read, a
-    // text refused is read again one body at a time, and every refusal of
-    // every text is thrown together.
+    /// Parsed texts, one module, spent into its document's bytes and their
+    /// `Origin`, its declarations shadowing those each text uses. Each text
+    /// is spent on its own and the texts are then laid into one document.
+    /// Declarations that do not read are refused alone. Once they read, a
+    /// text refused is read again one body at a time, and every refusal of
+    /// every text is thrown together.
     private func spent(_ texts: [(position: Int?, text: Tree)]) throws -> (document: Data, origin: Origin) {
         let reached = try texts.map { position, text in
             let (used, declarations, claims) = try Self.inText(position) { try reaching(text) }
@@ -246,9 +246,9 @@ public struct YAMLFrontend: Sendable {
         ))
     }
 
-    // The refusals of a text refused with `first`, read one procedure body
-    // at a time: its declarations' alone, or else one for each body
-    // refused. Where no part refuses alone, the text's own.
+    /// The refusals of a text refused with `first`, read one procedure body
+    /// at a time: its declarations' alone, or else one for each body
+    /// refused. Where no part refuses alone, the text's own.
     private func recovered(
         _ text: Tree,
         reading table: Declarations,
@@ -265,7 +265,7 @@ public struct YAMLFrontend: Sendable {
         return refusals.isEmpty ? [first] : refusals
     }
 
-    // What a text is refused with, and nothing where it is spent.
+    /// What a text is refused with, and nothing where it is spent.
     private func refusal(of text: Tree, reading table: Declarations) throws -> AuthoringError? {
         do {
             _ = try Self.written(try Self.finished([try completed(text, reading: table)], beside: table, claiming: []))
@@ -276,9 +276,9 @@ public struct YAMLFrontend: Sendable {
         }
     }
 
-    // A completion at `position` of the text at `index` among parsed texts
-    // of one module, each by its position among those handed, nil for a text
-    // handed alone.
+    /// A completion at `position` of the text at `index` among parsed texts
+    /// of one module, each by its position among those handed, nil for a text
+    /// handed alone.
     private func completion(
         at position: Origin.Position,
         inText index: Int,
@@ -296,10 +296,10 @@ public struct YAMLFrontend: Sendable {
         let own = try Self.declaring(rewritten)
         let reaching = rewritten.reduce(Declarations()) { table, text in table.merging(text.reached) }
 
-        // Each text completed against what its module declares for it and
-        // what it uses, standing in its own text among those handed.
-        // Recovering, the procedure holding the position keeps its body and
-        // every other body of the module is empty.
+        /// Each text completed against what its module declares for it and
+        /// what it uses, standing in its own text among those handed.
+        /// Recovering, the procedure holding the position keeps its body and
+        /// every other body of the module is empty.
         func document(recovering: Bool) throws -> (document: Tree, spellings: [String: String]) {
             try Self.finished(
                 try rewritten.enumerated().map { offset, text in
@@ -336,19 +336,19 @@ public struct YAMLFrontend: Sendable {
         )
     }
 
-    // `Standard`'s declarations and those of every module, in the order of
-    // the modules' names.
+    /// `Standard`'s declarations and those of every module, in the order of
+    /// the modules' names.
     private func every(_ modules: [Name: Declarations]) -> Declarations {
         modules.sorted { first, second in first.key < second.key }.reduce(standard) { table, module in
             table.merging(module.value)
         }
     }
 
-    // A parsed text with its `uses:` spent, the declarations it reads beside
-    // its own module's, `Standard`'s and each module's it uses, and the
-    // claims those modules make that a document using them imports. A module
-    // this front end does not depend on is refused where it is named, with
-    // the modules it does.
+    /// A parsed text with its `uses:` spent, the declarations it reads beside
+    /// its own module's, `Standard`'s and each module's it uses, and the
+    /// claims those modules make that a document using them imports. A module
+    /// this front end does not depend on is refused where it is named, with
+    /// the modules it does.
     private func reaching(
         _ text: Tree
     ) throws -> (text: Tree, reached: Declarations, claims: Set<ImportedClaims.Claim>) {
@@ -373,10 +373,10 @@ public struct YAMLFrontend: Sendable {
         return (use.text, reached.reading(aliasesOf: handed), claimed)
     }
 
-    // The texts of one module, each spent, laid into the module's document
-    // beside the declarations they reach and finished the one way, importing
-    // the names it uses and `claims`, with the spelling each text wrote by
-    // the one the document gives a private procedure it renames.
+    /// The texts of one module, each spent, laid into the module's document
+    /// beside the declarations they reach and finished the one way, importing
+    /// the names it uses and `claims`, with the spelling each text wrote by
+    /// the one the document gives a private procedure it renames.
     private static func finished(
         _ texts: [Tree],
         beside reached: Declarations,
@@ -392,10 +392,10 @@ public struct YAMLFrontend: Sendable {
         return (document, module.spellings)
     }
 
-    // What a parsed text spells, read against `table`, before it is laid
-    // into its module's document: the declarations of its module and of
-    // what it uses. A name the program uses that none of them declares is
-    // refused where it is written.
+    /// What a parsed text spells, read against `table`, before it is laid
+    /// into its module's document: the declarations of its module and of
+    /// what it uses. A name the program uses that none of them declares is
+    /// refused where it is written.
     private func completed(_ parsed: Tree, reading table: Declarations) throws -> Tree {
         let naming = try Naming(of: parsed, reading: table)
         let annotation = try Annotation(of: try naming.prefixed(parsed), reading: naming)
@@ -416,11 +416,11 @@ public struct YAMLFrontend: Sendable {
         return completed
     }
 
-    // Why a name the text uses is found nowhere: another text of its module
-    // keeps it private, or the modules declaring it that the text does not
-    // use, or no module at all. Where no module declares a callee a
-    // mapping's key names, the refusal says the mapping is a call and how a
-    // dictionary is written.
+    /// Why a name the text uses is found nowhere: another text of its module
+    /// keeps it private, or the modules declaring it that the text does not
+    /// use, or no module at all. Where no module declares a callee a
+    /// mapping's key names, the refusal says the mapping is a call and how a
+    /// dictionary is written.
     private func unfound(_ spelling: String, isWrittenAsAKey: Bool, reading table: Declarations) -> String {
         if let concealment = (try? Name(spelling)).flatMap(table.concealment) {
             return concealment
@@ -453,22 +453,22 @@ public struct YAMLFrontend: Sendable {
         }
     }
 
-    // A spent document's bytes, and where the text is for a place in them
-    // and what it wrote for a spelling the document gives.
+    /// A spent document's bytes, and where the text is for a place in them
+    /// and what it wrote for a spelling the document gives.
     private static func written(
         _ finished: (document: Tree, spellings: [String: String])
     ) throws -> (document: Data, origin: Origin) {
         (try BinaryWriter().write(finished.document), Origin(finished.document, spellings: finished.spellings))
     }
 
-    // What each of these texts of one module reads its module to declare:
-    // its own declarations, and every other text's with each private
-    // procedure concealed. Each text's declarations are read alone, against
-    // what it reaches, the short name of a type read against the types of
-    // every text. A declaration names no body, so no text has to be read
-    // before another; two texts sending each other are a cycle the build
-    // refuses. A text whose declarations do not read is refused where it
-    // writes them, before any call is matched.
+    /// What each of these texts of one module reads its module to declare:
+    /// its own declarations, and every other text's with each private
+    /// procedure concealed. Each text's declarations are read alone, against
+    /// what it reaches, the short name of a type read against the types of
+    /// every text. A declaration names no body, so no text has to be read
+    /// before another; two texts sending each other are a cycle the build
+    /// refuses. A text whose declarations do not read is refused where it
+    /// writes them, before any call is matched.
     private static func declaring(
         _ texts: [(position: Int?, text: Tree, reached: Declarations)]
     ) throws -> [Declarations] {
@@ -490,8 +490,8 @@ public struct YAMLFrontend: Sendable {
         }
     }
 
-    // A module's name, which is an identifier, and is not `Standard`'s,
-    // which every text uses.
+    /// A module's name, which is an identifier, and is not `Standard`'s,
+    /// which every text uses.
     private static func check(_ module: Name) throws(AuthoringError) {
         guard module.isIdentifier else { throw AuthoringError("a module is named by an identifier") }
 
@@ -500,8 +500,8 @@ public struct YAMLFrontend: Sendable {
         }
     }
 
-    // The full names of the types and contracts a parsed text declares. A
-    // key that is no name is the load's to refuse, and is left out here.
+    /// The full names of the types and contracts a parsed text declares. A
+    /// key that is no name is the load's to refuse, and is left out here.
     private static func types(declaredBy parsed: Tree, reading held: Declarations) throws -> [Name] {
         let prefixed = try Naming(of: parsed, reading: held).prefixed(parsed)
 
@@ -510,7 +510,7 @@ public struct YAMLFrontend: Sendable {
         }
     }
 
-    // What `spend` makes, the Front's one refusal thrown as the texts'.
+    /// What `spend` makes, the Front's one refusal thrown as the texts'.
     private static func refusing<Spent>(_ spend: () throws -> Spent) throws -> Spent {
         do {
             return try spend()
@@ -519,8 +519,8 @@ public struct YAMLFrontend: Sendable {
         }
     }
 
-    // What `spend` makes of one text, a refusal saying which text it stands
-    // in where the text has a position among those handed together.
+    /// What `spend` makes of one text, a refusal saying which text it stands
+    /// in where the text has a position among those handed together.
     private static func inText<Spent>(_ position: Int?, _ spend: () throws -> Spent) throws -> Spent {
         do {
             return try spend()

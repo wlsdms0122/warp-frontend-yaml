@@ -9,8 +9,8 @@ import Foundation
 import Testing
 import WarpYAML
 
-// A closure standing where a procedure type is written takes what its
-// signature leaves out from that type.
+/// A closure standing where a procedure type is written takes what its
+/// signature leaves out from that type.
 @Suite("A closure is completed from its slot")
 struct ElaboratorTests {
     // MARK: - Property

@@ -9,8 +9,8 @@ import Foundation
 import Testing
 import WarpYAML
 
-// A walk over an array, written as the walk and spent as the counter and the
-// loop it is.
+/// A walk over an array, written as the walk and spent as the counter and the
+/// loop it is.
 @Suite("The walk this notation spells")
 struct EachFormTests {
     // MARK: - Property

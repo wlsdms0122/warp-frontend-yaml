@@ -7,13 +7,13 @@
 
 import Foundation
 
-// One parameter's `default:`, spent at its declaration. The parameter `x: T`
-// reads `T?`, and the body first binds
-// `{ let: x, type: T, value: { call: { procedure: Standard.Optional.unwrapped, arguments: [ { ref: x }, { closure: { returns: T, body: [ { value: { return: d } } ] } } ] } } }`,
-// so an argument that is none, an omitted one included, takes the default.
-// A parameter of any type writes no type on the binding, and its closure
-// returns `Any`. The closure takes the rest of its signature from the slot
-// it stands in.
+/// One parameter's `default:`, spent at its declaration. The parameter `x: T`
+/// reads `T?`, and the body first binds
+/// `{ let: x, type: T, value: { call: { procedure: Standard.Optional.unwrapped, arguments: [ { ref: x }, { closure: { returns: T, body: [ { value: { return: d } } ] } } ] } } }`,
+/// so an argument that is none, an omitted one included, takes the default.
+/// A parameter of any type writes no type on the binding, and its closure
+/// returns `Any`. The closure takes the rest of its signature from the slot
+/// it stands in.
 struct DefaultArgument {
     // MARK: - Property
     static let key = "default"
@@ -21,13 +21,13 @@ struct DefaultArgument {
     private static let typeKey = "type"
     private static let returnKey = "return"
 
-    // Where the parameter stands among its procedure's.
+    /// Where the parameter stands among its procedure's.
     let position: Int
 
-    // Where the text wrote the procedure.
+    /// Where the text wrote the procedure.
     let procedure: [Origin.Step]
 
-    // The default as the text wrote it.
+    /// The default as the text wrote it.
     let written: Tree
 
     // MARK: - Initializer
@@ -38,8 +38,8 @@ struct DefaultArgument {
     }
 
     // MARK: - Public
-    // The parameter's type as the document declares it, from the type the
-    // text writes: that type's Optional, and `Any?` where it writes none.
+    /// The parameter's type as the document declares it, from the type the
+    /// text writes: that type's Optional, and `Any?` where it writes none.
     func declared(_ type: TypeSpelling?) throws(AuthoringError) -> TypeSpelling {
         if case .inout? = type {
             throw inoutRefusal
@@ -48,10 +48,10 @@ struct DefaultArgument {
         return .optional(type ?? .named("Any", arguments: []))
     }
 
-    // The parameter as the document declares it and the statement binding
-    // it, from the pair the text writes it as once its default is off:
-    // `x: T` reads `x: T?`, and `x: {}` reads `x: Any?`. A pair holding
-    // more, or a type that does not read, is left for the load.
+    /// The parameter as the document declares it and the statement binding
+    /// it, from the pair the text writes it as once its default is off:
+    /// `x: T` reads `x: T?`, and `x: {}` reads `x: Any?`. A pair holding
+    /// more, or a type that does not read, is left for the load.
     func spent(_ parameter: Tree) throws -> (parameter: Tree, binding: Tree)? {
         guard let pair = parameter.dictionaryValue, pair.count == 1, let (name, held) = pair.first else { return nil }
 
@@ -76,9 +76,9 @@ struct DefaultArgument {
     }
 
     // MARK: - Private
-    // The statement binding the parameter named `name` to what it was handed
-    // or the default, `type` the one the text declares, before it reads
-    // `T?`.
+    /// The statement binding the parameter named `name` to what it was handed
+    /// or the default, `type` the one the text declares, before it reads
+    /// `T?`.
     private func binding(named name: Tree, typed type: Tree?) -> Tree {
         let otherwise: Tree = .dictionary([
             "returns": type ?? .string("Any"),

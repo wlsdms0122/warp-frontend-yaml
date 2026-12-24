@@ -9,14 +9,14 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// A document written by hand: YAML in the document's own shape, parsed with
-// nothing spent and written as a document's bytes.
+/// A document written by hand: YAML in the document's own shape, parsed with
+/// nothing spent and written as a document's bytes.
 func handDocument(_ written: String) throws -> Data {
     try BinaryWriter().write(try YAMLParser().parse(written))
 }
 
-// Expects the bytes a text was spent into to be the hand document's. A
-// difference is recorded with the spent tree as one flow mapping.
+/// Expects the bytes a text was spent into to be the hand document's. A
+/// difference is recorded with the spent tree as one flow mapping.
 func expectDocument(
     _ spent: (document: Data, origin: Origin),
     is written: String,
@@ -29,7 +29,7 @@ func expectDocument(
 
 enum HandDocument {
     // MARK: - Public
-    // A tree as one YAML flow mapping, its keys in the order of their bytes.
+    /// A tree as one YAML flow mapping, its keys in the order of their bytes.
     static func flow(_ tree: Tree) -> String {
         switch tree.content {
         case .null:
@@ -58,8 +58,8 @@ enum HandDocument {
     }
 
     // MARK: - Private
-    // A string plain where YAML reads it back as the same string, quoted
-    // otherwise.
+    /// A string plain where YAML reads it back as the same string, quoted
+    /// otherwise.
     private static func scalar(_ string: String) -> String {
         let plain = string.range(of: #"^[A-Za-z_][A-Za-z0-9_.]*$"#, options: .regularExpression) != nil
             && !["true", "false", "null", "yes", "no", "on", "off", "y", "n"].contains(string.lowercased())

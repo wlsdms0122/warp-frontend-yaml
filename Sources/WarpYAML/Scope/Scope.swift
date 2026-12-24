@@ -7,34 +7,34 @@
 
 import Foundation
 
-// The value names a place of a spent document reads, by WARP-19, WARP-21 and
-// WARP-95: the document's constants and variables, the parameters of each
-// procedure and closure the place is inside, what the statements before it
-// in each body around it introduce, and what a construct around it binds
-// for the part the place is in. Names only: what each holds is the build's
-// to judge.
+/// The value names a place of a spent document reads, by WARP-19, WARP-21 and
+/// WARP-95: the document's constants and variables, the parameters of each
+/// procedure and closure the place is inside, what the statements before it
+/// in each body around it introduce, and what a construct around it binds
+/// for the part the place is in. Names only: what each holds is the build's
+/// to judge.
 struct Scope {
-    // What a position on the way down is, by what the position above it is.
+    /// What a position on the way down is, by what the position above it is.
     private enum Role {
-        // An expression, a declaration or anything else holding no
-        // statement directly. A procedure or a closure may stand in it.
+        /// An expression, a declaration or anything else holding no
+        /// statement directly. A procedure or a closure may stand in it.
         case other
-        // A procedure or a closure: its parameters stand around its body.
+        /// A procedure or a closure: its parameters stand around its body.
         case procedure
-        // A list of statements.
+        /// A list of statements.
         case statements
         case statement
-        // A statement's `value`, by the name the statement introduces.
+        /// A statement's `value`, by the name the statement introduces.
         case value(binding: String?)
-        // A construct under its key, by the name the statement binds through.
+        /// A construct under its key, by the name the statement binds through.
         case construct(String, binding: String?)
-        // A switch's `cases`, and one arm of it.
+        /// A switch's `cases`, and one arm of it.
         case arms
         case arm
     }
 
     // MARK: - Property
-    // Each name once, in the order of its spelling.
+    /// Each name once, in the order of its spelling.
     let names: [Name]
 
     // MARK: - Initializer
@@ -60,8 +60,8 @@ struct Scope {
 
     // MARK: - Public
     // MARK: - Private
-    // The names a step from `node` into `child` brings into scope, and what
-    // the child is.
+    /// The names a step from `node` into `child` brings into scope, and what
+    /// the child is.
     private static func stepping(
         from node: Tree,
         as role: Role,
@@ -97,9 +97,9 @@ struct Scope {
         }
     }
 
-    // What a construct binds for the part of it a step goes into: a loop's
-    // round in its condition and its body, a try's failure in its catch, an
-    // unwrap's payload in its `then`, and the arms of a switch.
+    /// What a construct binds for the part of it a step goes into: a loop's
+    /// round in its condition and its body, a try's failure in its catch, an
+    /// unwrap's payload in its `then`, and the arms of a switch.
     private static func parts(
         of construct: String,
         binding: String?,
@@ -129,10 +129,10 @@ struct Scope {
         return (introduced, role)
     }
 
-    // What a statement introduces to the statements after it: a name it
-    // lets or declares a variable of, unless a construct binds through it
-    // for its own parts alone. An unwrap with no `then` binds its payload
-    // from the statement on.
+    /// What a statement introduces to the statements after it: a name it
+    /// lets or declares a variable of, unless a construct binds through it
+    /// for its own parts alone. An unwrap with no `then` binds its payload
+    /// from the statement on.
     private static func introduced(by statement: Tree) -> [String] {
         guard let name = (statement["let"] ?? statement["var"])?.stringValue else { return [] }
 
@@ -152,7 +152,7 @@ struct Scope {
         procedure["parameters"]?.arrayValue?.compactMap { parameter in parameter["name"]?.stringValue } ?? []
     }
 
-    // A procedure or a closure, which holds its statements under `body`.
+    /// A procedure or a closure, which holds its statements under `body`.
     private static func isProcedure(_ node: Tree) -> Bool {
         node["body"]?.arrayValue != nil
     }

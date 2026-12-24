@@ -9,8 +9,8 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// The operator spellings this notation offers: what a mapping is read as, and
-// what is left for the load.
+/// The operator spellings this notation offers: what a mapping is read as, and
+/// what is left for the load.
 @Suite("The operators this notation spells")
 struct OperatorSpellingTests {
     // MARK: - Property
@@ -73,8 +73,8 @@ struct OperatorSpellingTests {
 
     // MARK: - Public
     // MARK: - Private
-    // A text named `App` declaring `declaring` beside `f`, whose body is one
-    // statement of `expression`.
+    /// A text named `App` declaring `declaring` beside `f`, whose body is one
+    /// statement of `expression`.
     private func text(holding expression: String, declaring: String = "") -> String {
         """
         name: App
@@ -82,7 +82,7 @@ struct OperatorSpellingTests {
         """
     }
 
-    // The same, as the document names it.
+    /// The same, as the document names it.
     private func document(holding expression: String, declaring: String = "") -> String {
         """
         procedures: { \(declaring.isEmpty ? "" : "\(declaring), ")App.f: { body: [ { value: \(expression) } ] } }

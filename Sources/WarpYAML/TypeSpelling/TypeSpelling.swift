@@ -7,27 +7,27 @@
 
 import Foundation
 
-// A type as the type grammar writes it: its parts, read from a string in the
-// one spelling and written back as that string. What a type means, whether a
-// name is declared, a bound names a contract or a modifier stands where it
-// may, is the load's to judge, so the parts are held in the order written.
+/// A type as the type grammar writes it: its parts, read from a string in the
+/// one spelling and written back as that string. What a type means, whether a
+/// name is declared, a bound names a contract or a modifier stands where it
+/// may, is the load's to judge, so the parts are held in the order written.
 indirect enum TypeSpelling: Sendable, Hashable {
-    // A name, `Int`, `App.Point`, `Self` or `Self.Item`, and with arguments a
-    // name applied to the types between its brackets, `App.Box<Int>`.
+    /// A name, `Int`, `App.Point`, `Self` or `Self.Item`, and with arguments a
+    /// name applied to the types between its brackets, `App.Box<Int>`.
     case named(String, arguments: [TypeSpelling])
     case array(TypeSpelling)
     case dictionary(key: TypeSpelling, value: TypeSpelling)
-    // A type member's name after a type applied to the types between its
-    // brackets, `App.Wrapper<String>.Item`. A type member's spelling written
-    // bare, `App.Box.Item`, is a name.
+    /// A type member's name after a type applied to the types between its
+    /// brackets, `App.Wrapper<String>.Item`. A type member's spelling written
+    /// bare, `App.Box.Item`, is a name.
     case member(TypeSpelling, name: String)
     case optional(TypeSpelling)
     case composition([String])
-    // `some T` or `some T.Item`, with the contracts written beside it where it
-    // is bounded, `some T: Hashable & App.Named`.
+    /// `some T` or `some T.Item`, with the contracts written beside it where it
+    /// is bounded, `some T: Hashable & App.Named`.
     case parameter(String, bounds: [String])
     case `inout`(TypeSpelling)
-    // `var T`, a field a path may write through.
+    /// `var T`, a field a path may write through.
     case variable(TypeSpelling)
     case procedure(
         modifiers: [ProcedureModifier],
@@ -35,12 +35,12 @@ indirect enum TypeSpelling: Sendable, Hashable {
         failing: ThrowsClause?,
         returns: TypeSpelling
     )
-    // `const Procedure`: a procedure the modifiers say something of, its
-    // signature unsaid. `Procedure` written bare is a name.
+    /// `const Procedure`: a procedure the modifiers say something of, its
+    /// signature unsaid. `Procedure` written bare is a name.
     case unsaidProcedure(modifiers: [ProcedureModifier])
 
     // MARK: - Property
-    // The one spelling.
+    /// The one spelling.
     var spelling: String {
         switch self {
         case let .named(name, arguments):
@@ -78,9 +78,9 @@ indirect enum TypeSpelling: Sendable, Hashable {
         }
     }
 
-    // The types the type applies, in order: a name's arguments, an array's
-    // element, a dictionary's key and value and an Optional's payload.
-    // Anything else applies none.
+    /// The types the type applies, in order: a name's arguments, an array's
+    /// element, a dictionary's key and value and an Optional's payload.
+    /// Anything else applies none.
     var arguments: [TypeSpelling] {
         switch self {
         case let .named(_, arguments):
@@ -106,10 +106,10 @@ indirect enum TypeSpelling: Sendable, Hashable {
         return true
     }
 
-    // The type an extension under this head gives members to, whose name a
-    // member is spelled under: the name it applies, `Optional` for an
-    // Optional, and for a type member after an applied type the type
-    // member's spelling. A head that is no type's name extends none.
+    /// The type an extension under this head gives members to, whose name a
+    /// member is spelled under: the name it applies, `Optional` for an
+    /// Optional, and for a type member after an applied type the type
+    /// member's spelling. A head that is no type's name extends none.
     var extendedType: String? {
         switch self {
         case let .named(name, _):
@@ -132,9 +132,9 @@ indirect enum TypeSpelling: Sendable, Hashable {
         }
     }
 
-    // The spelling of each type member the type names after an applied type:
-    // the name the type applies and the type member's, with a dot between
-    // them, `App.Wrapper.Item` of `App.Wrapper<String>.Item`.
+    /// The spelling of each type member the type names after an applied type:
+    /// the name the type applies and the type member's, with a dot between
+    /// them, `App.Wrapper.Item` of `App.Wrapper<String>.Item`.
     var typeMemberSpellings: Set<String> {
         switch self {
         case let .named(_, arguments):
@@ -157,9 +157,9 @@ indirect enum TypeSpelling: Sendable, Hashable {
         }
     }
 
-    // A type a `?` written straight after would stand inside, so its Optional
-    // is written in parentheses: a procedure type, whose return type runs to
-    // the end of the spelling, and a bounded type parameter, whose bound does.
+    /// A type a `?` written straight after would stand inside, so its Optional
+    /// is written in parentheses: a procedure type, whose return type runs to
+    /// the end of the spelling, and a bounded type parameter, whose bound does.
     var isGrouped: Bool {
         switch self {
         case .procedure, .unsaidProcedure:
@@ -181,10 +181,10 @@ indirect enum TypeSpelling: Sendable, Hashable {
     }
 
     // MARK: - Public
-    // The same type with every name of a type or a contract in it put through
-    // `transform`: a name, an applied name, a composition's names and a
-    // bound's. A type parameter's own name, a type member's name after an
-    // applied type and a failure's are no type's.
+    /// The same type with every name of a type or a contract in it put through
+    /// `transform`: a name, an applied name, a composition's names and a
+    /// bound's. A type parameter's own name, a type member's name after an
+    /// applied type and a failure's are no type's.
     func mapTypeNames<Failure: Error>(
         _ transform: (String) throws(Failure) -> String
     ) throws(Failure) -> TypeSpelling {

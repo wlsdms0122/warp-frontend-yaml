@@ -7,25 +7,25 @@
 
 import Foundation
 
-// The declarations a text writes, collected off it into the tree a
-// document's declarations take, for `Declarations` to read: the types and
-// contracts it declares, its procedures, the members, type members, type
-// parameters and contracts satisfied of its types, the members, type
-// members and contracts satisfied an extension gives under its head, and
-// its contracts' procedures.
-//
-// The text's keys take its `name:` prefix and the prose and the defaults
-// come off, the way the text is spent. A procedure keeps its signature
-// alone: each parameter as `{ name, type }`, a defaulted one's type
-// Optional, and `returns`, `failing`, `const`, `isolated` and `access` as
-// written. An alias keeps the type it spells, a type member the type it
-// gives, and a type's type parameters are kept as written, the head its
-// type members are given under. Each name of a type in a signature, an
-// alias, a type member, a contract satisfied and an extension's head is
-// written in full, the text's own first and then what it
-// uses. `Self` and what is named through it are the conforming type's,
-// and a type parameter's name is the signature's, so neither is read. A
-// declaration whose key is no name is left out.
+/// The declarations a text writes, collected off it into the tree a
+/// document's declarations take, for `Declarations` to read: the types and
+/// contracts it declares, its procedures, the members, type members, type
+/// parameters and contracts satisfied of its types, the members, type
+/// members and contracts satisfied an extension gives under its head, and
+/// its contracts' procedures.
+///
+/// The text's keys take its `name:` prefix and the prose and the defaults
+/// come off, the way the text is spent. A procedure keeps its signature
+/// alone: each parameter as `{ name, type }`, a defaulted one's type
+/// Optional, and `returns`, `failing`, `const`, `isolated` and `access` as
+/// written. An alias keeps the type it spells, a type member the type it
+/// gives, and a type's type parameters are kept as written, the head its
+/// type members are given under. Each name of a type in a signature, an
+/// alias, a type member, a contract satisfied and an extension's head is
+/// written in full, the text's own first and then what it
+/// uses. `Self` and what is named through it are the conforming type's,
+/// and a type parameter's name is the signature's, so neither is read. A
+/// declaration whose key is no name is left out.
 struct DeclarationCollector {
     // MARK: - Property
     private static let typesKey = "types"
@@ -39,11 +39,11 @@ struct DeclarationCollector {
     private static let typeParametersKey = "typeParameters"
     private static let satisfiesKey = "satisfies"
 
-    // What a signature holds as the text writes it.
+    /// What a signature holds as the text writes it.
     private static let writtenKeys = ["failing", "const", "isolated", "access"]
 
-    // The types every text declares and the declarations of what this text
-    // uses.
+    /// The types every text declares and the declarations of what this text
+    /// uses.
     private let declarations: Declarations
 
     // MARK: - Initializer
@@ -52,8 +52,8 @@ struct DeclarationCollector {
     }
 
     // MARK: - Public
-    // The declarations a text's tree writes. A text whose declarations do
-    // not read is refused at the node that does not read.
+    /// The declarations a text's tree writes. A text whose declarations do
+    /// not read is refused at the node that does not read.
     func collected(_ parsed: Tree) throws -> Tree {
         let naming = try Naming(of: parsed, reading: declarations)
         let annotation = try Annotation(of: try naming.prefixed(parsed), reading: naming)
@@ -143,8 +143,8 @@ struct DeclarationCollector {
         return .dictionary(procedures)
     }
 
-    // Each type member under its name as the type it gives, written in full.
-    // A contract's `types` lists associated types and is no such table.
+    /// Each type member under its name as the type it gives, written in full.
+    /// A contract's `types` lists associated types and is no such table.
     private static func typeMembers(_ declared: [String: Tree], read naming: Naming) throws -> Tree {
         var typeMembers: [String: Tree] = [:]
 
@@ -157,8 +157,8 @@ struct DeclarationCollector {
         return .dictionary(typeMembers)
     }
 
-    // A procedure's signature, its parameters `{ name, type }` and the types
-    // it writes in full.
+    /// A procedure's signature, its parameters `{ name, type }` and the types
+    /// it writes in full.
     private static func signature(
         of procedure: Tree,
         read naming: Naming,
@@ -212,8 +212,8 @@ struct DeclarationCollector {
         return .dictionary(signature)
     }
 
-    // A parameter's name and the type it writes: a pair, its name the key
-    // holding its type or nothing as `{}` does, or `{ name, type }`.
+    /// A parameter's name and the type it writes: a pair, its name the key
+    /// holding its type or nothing as `{}` does, or `{ name, type }`.
     private static func parameter(_ parameter: Tree) throws -> (name: String, type: String?) {
         guard let fields = parameter.dictionaryValue else {
             throw AuthoringError("a parameter is a mapping", at: parameter)
@@ -250,14 +250,14 @@ struct DeclarationCollector {
         return (name, spelling)
     }
 
-    // A key that is a name. A declaration under one that is not is left out,
-    // and the load refuses the key.
+    /// A key that is a name. A declaration under one that is not is left out,
+    /// and the load refuses the key.
     private static func isName(_ key: String) -> Bool {
         (try? Name(key)) != nil
     }
 
-    // A type with each name of a type in it written in full, by the text's
-    // reading of its names, refused at `node` where it does not read.
+    /// A type with each name of a type in it written in full, by the text's
+    /// reading of its names, refused at `node` where it does not read.
     private static func qualified(_ type: String, at node: Tree, read naming: Naming) throws -> TypeSpelling {
         do throws(AuthoringError) {
             return try naming.qualified(try TypeSpelling(type))
