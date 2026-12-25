@@ -475,6 +475,80 @@ struct ElaboratorTests {
         """)
     }
 
+    @Test("a position whose alias names the callee's type parameter is left to the closure", arguments: [
+        ("Wrapper<some T>.Handler", "returns: Int, "),
+        ("Wrapper<some T>.Handler?", "returns: Int, "),
+        ("Wrapper<some T>.Mapper", ""),
+        ("Wrapper<Array<some U>>.Nest", "returns: Int, "),
+        ("Shelf<some C: Container>.Each", "returns: Int, "),
+        ("Wrapper<Wrapper<some T>.Handler>.Item", "returns: Int, ")
+    ])
+    func anAliasNamingTheCalleesTypeParameterIsLeft(slot: String, returns: String) throws {
+        // Given. The text's own procedure has type parameters of those names
+        let sut = try depending(onASlotOf: slot)
+
+        // When
+        let document = try sut.document(from: """
+        name: App
+        uses: [ Lib ]
+        procedures:
+          entry:
+            parameters: [ t: some T, u: some U, c: some C ]
+            returns: Int
+            result: { call: { procedure: ask, arguments: [ { closure: { parameters: [ n: {} ], result: 7 } } ] } }
+        """)
+
+        // Then
+        try expectDocument(document, is: """
+        warp: "0.1"
+        imports: [ Lib.ask ]
+        procedures:
+          App.entry:
+            parameters: [ { name: t, type: some T }, { name: u, type: some U }, { name: c, type: some C } ]
+            returns: Int
+            body:
+              - value:
+                  return:
+                    call:
+                      procedure: Lib.ask
+                      arguments:
+                        - closure: { parameters: [ { name: "n" } ], \(returns)body: [ { value: { return: 7 } } ] }
+        """)
+    }
+
+    @Test("a closure bound at an alias naming its own procedure's type parameter takes it")
+    func anAliasNamingTheProceduresOwnTypeParameterIsTaken() throws {
+        // Given
+        let sut = try depending(onASlotOf: "Int")
+
+        // When
+        let document = try sut.document(from: """
+        name: App
+        uses: [ Lib ]
+        procedures:
+          entry:
+            parameters: [ t: some T ]
+            body: [ { let: step, type: Wrapper<some T>.Mapper, value: { closure: { parameters: [ n: {} ], result: { ref: n } } } } ]
+        """)
+
+        // Then
+        try expectDocument(document, is: """
+        warp: "0.1"
+        imports: [ Lib.Wrapper, Lib.Wrapper.Mapper ]
+        procedures:
+          App.entry:
+            parameters: [ { name: t, type: some T } ]
+            body:
+              - let: step
+                type: Lib.Wrapper<some T>.Mapper
+                value:
+                  closure:
+                    parameters: [ { name: "n", type: some T } ]
+                    returns: some T
+                    body: [ { value: { return: { ref: "n" } } } ]
+        """)
+    }
+
     @Test("a body handed to a dependency's procedure takes the slot's marks, and the types it takes are imported")
     func aBodyHandedToADependencysProcedure() throws {
         // Given
@@ -1012,7 +1086,7 @@ struct ElaboratorTests {
           Wrapper:
             typeParameters: [ T ]
             struct: { item: some T }
-            types: { Handler: "(some T) -> Int", Item: some T, Boxed: Wrapper<some T> }
+            types: { Handler: "(some T) -> Int", Mapper: "(some T) -> some T", Item: some T, Boxed: Wrapper<some T> }
         extensions:
           "Wrapper<String>": { types: { Run: "(Int) -> Int" } }
           "Wrapper<Num>": { types: { Go: "(Int) -> Int" } }

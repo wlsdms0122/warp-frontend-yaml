@@ -336,9 +336,12 @@ struct Elaborator {
 
     /// A callee's parameter type with each position of a procedure type in it
     /// that names a type parameter left out: `Any` for a parameter and `Null`
-    /// for what it returns. Each call fills those, so the closure does.
+    /// for what it returns. Each call fills those, so the closure does. An
+    /// alias is the type it comes to, whose type parameters are the callee's.
     private func opened(_ type: TypeSpelling) -> TypeSpelling {
-        switch type {
+        let type = declarations.underlying(type)
+
+        return switch type {
         case let .array(element):
             .array(opened(element))
 
