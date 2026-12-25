@@ -100,6 +100,19 @@ indirect enum TypeSpelling: Sendable, Hashable {
         }
     }
 
+    /// Each type the type holds, in the order `mapParts(_:)` hands them.
+    var parts: [TypeSpelling] {
+        var parts: [TypeSpelling] = []
+
+        _ = mapParts { part in
+            parts.append(part)
+
+            return part
+        }
+
+        return parts
+    }
+
     var isOptional: Bool {
         guard case .optional = self else { return false }
 

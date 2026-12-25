@@ -419,23 +419,33 @@ struct ElaboratorTests {
         ("Array<Wrapper<Word>.Run>", "Int")
     ])
     func anAliasUnderAHeadIsTheTypeItSpells(slot: String, type: String) throws {
-        // Given
-        let sut = try depending(onASlotOf: slot)
-        let handed = { (closure: String) in slot.hasPrefix("Array<") ? "[ \(closure) ]" : closure }
+        try expectFilled(at: slot, with: type)
+    }
 
-        // When
-        let left = try sut.document(from: Self.asking(handed("{ closure: { parameters: [ n: {} ], result: 7 } }")))
-        let written = try sut.document(
-            from: Self.asking(handed("{ closure: { parameters: [ n: \"\(type)\" ], returns: Int, result: 7 } }"))
-        )
-
-        // Then
-        #expect(left.document == written.document)
+    @Test("a type parameter within a head is the type standing there, and a bare head takes every type", arguments: [
+        ("Wrapper<Array<String>>.Nest", "String"),
+        ("Wrapper<Array<Word>>.Nest", "Word"),
+        ("Wrapper<Words>.Nest", "String"),
+        ("Wrapper<Dictionary<Word, Array<Num>>>.Deeper", "Num"),
+        ("Wrapper<Step>.Taking", "Int"),
+        ("Wrapper<Int?>.Maybe", "Int"),
+        ("Wrapper<Pair<String, Int>>.Paired", "String"),
+        ("Wrapper<Wrapper<Word>.Boxed>.Twice", "Word"),
+        ("Pair<Words, String>.Lined", "String"),
+        ("Wrapper<String>.Plain", "Int"),
+        ("Array<Word>.Every", "Int")
+    ])
+    func aHeadTakesTheTypeStandingInIt(slot: String, type: String) throws {
+        try expectFilled(at: slot, with: type)
     }
 
     @Test("a slot whose head does not take what it applies, or whose alias a used module does not declare, leaves the closure", arguments: [
         "Wrapper<Int>.Run",
         "Pair<Word, Int>.Same",
+        "Wrapper<String>.Nest",
+        "Wrapper<Pair<String, String>>.Paired",
+        "Pair<Words, Int>.Lined",
+        "Wrapper<String>.Knot",
         "Wrapper<Other.Str>.Run",
         "Other.Step"
     ])
@@ -955,6 +965,24 @@ struct ElaboratorTests {
 
     // MARK: - Public
     // MARK: - Private
+    /// Expects a closure leaving its signature out at the slot to be spent as
+    /// the one writing its parameter's type and `returns`.
+    private func expectFilled(at slot: String, with type: String) throws {
+        // Given
+        let sut = try depending(onASlotOf: slot)
+        let isListed = slot.hasSuffix(".Run>")
+        let handed = { (closure: String) in isListed ? "[ \(closure) ]" : closure }
+
+        // When
+        let left = try sut.document(from: Self.asking(handed("{ closure: { parameters: [ n: {} ], result: 7 } }")))
+        let written = try sut.document(
+            from: Self.asking(handed("{ closure: { parameters: [ n: \"\(type)\" ], returns: Int, result: 7 } }"))
+        )
+
+        // Then
+        #expect(left.document == written.document)
+    }
+
     /// The front end handed `Lib`, whose `ask` takes one argument of the type,
     /// and `Other`, which `Lib` uses.
     private func depending(onASlotOf type: String) throws -> YAMLFrontend {
@@ -984,13 +1012,23 @@ struct ElaboratorTests {
           Wrapper:
             typeParameters: [ T ]
             struct: { item: some T }
-            types: { Handler: "(some T) -> Int", Item: some T }
+            types: { Handler: "(some T) -> Int", Item: some T, Boxed: Wrapper<some T> }
         extensions:
           "Wrapper<String>": { types: { Run: "(Int) -> Int" } }
           "Wrapper<Num>": { types: { Go: "(Int) -> Int" } }
           "Wrapper<Array<String>>": { types: { Deep: "(Int) -> Int" } }
           "Wrapper<(Int) -> String>": { types: { Call: "(Int) -> Int" } }
+          "Wrapper<Array<some T>>": { types: { Nest: "(some T) -> Int" } }
+          "Wrapper<Dictionary<String, Array<some T>>>": { types: { Deeper: "(some T) -> Int" } }
+          "Wrapper<(some T) -> Int>": { types: { Taking: "(some T) -> Int" } }
+          "Wrapper<some T?>": { types: { Maybe: "(some T) -> Int" } }
+          "Wrapper<Pair<some T, Num>>": { types: { Paired: "(some T) -> Int" } }
+          "Wrapper<Wrapper<some T>.Boxed>": { types: { Twice: "(some T) -> Int" } }
+          "Wrapper<Wrapper<String>.Knot>": { types: { Knot: "(Int) -> Int" } }
           "Pair<some T, some T>": { types: { Same: "(some T) -> Int" } }
+          "Pair<Array<some T>, some T>": { types: { Lined: "(some T) -> Int" } }
+          Wrapper: { types: { Plain: "(Int) -> Int" } }
+          Array: { types: { Every: "(Int) -> Int" } }
         procedures:
           ask: { access: public, parameters: [ of: "\(type)" ], returns: Int, result: 0 }
         """

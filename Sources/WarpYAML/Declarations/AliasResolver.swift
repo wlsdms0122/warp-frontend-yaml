@@ -10,7 +10,8 @@ import Foundation
 /// Resolves an alias to the type it spells, over the aliases it is given to
 /// look up. A type member's spelling after an applied type is one, read under
 /// the head the type member is given under. The head takes what the spelling
-/// applies where the two are one type with every alias in them read.
+/// applies where the two are one type, with every alias in them read and each
+/// type parameter of the head standing for a type.
 struct AliasResolver {
     // MARK: - Property
     /// The alias declared under a full name.
@@ -54,38 +55,61 @@ struct AliasResolver {
     }
 
     /// The type the alias spells, each type parameter of its head read as the
-    /// type at its position, as written there. Nothing where the head does not
-    /// take the types: a count apart, or a position holding another type.
-    /// Whether a type meets a type parameter's bounds is not read.
+    /// type standing at it, as written there. A bare head takes every type.
+    /// Nothing where the head does not take the types: a count apart, or a
+    /// position holding another type. Whether a type meets a type parameter's
+    /// bounds is not read.
     private func type(
         of alias: Alias,
         named name: Name,
         under arguments: [TypeSpelling],
         through read: Set<Name> = []
     ) throws(Cycle) -> TypeSpelling? {
-        guard alias.head.count == arguments.count else { return nil }
+        guard alias.head.isEmpty || alias.head.count == arguments.count else { return nil }
 
         var bindings: [String: TypeSpelling] = [:]
 
-        for (written, argument) in zip(alias.head, arguments) {
-            let expected: TypeSpelling
+        for (head, argument) in zip(alias.head, arguments) {
+            // A head that mentions the alias it gives comes back to itself.
+            _ = try resolved(head, through: read.union([name]))
 
-            if case let .parameter(parameter, _) = written {
-                guard let bound = bindings[parameter] else {
-                    bindings[parameter] = argument
-
-                    continue
-                }
-
-                expected = try resolved(bound, through: read)
-            } else {
-                expected = try resolved(written, through: read.union([name]))
-            }
-
-            guard try resolved(argument, through: read) == expected else { return nil }
+            guard try binds(head, to: argument, in: &bindings, through: read) else { return nil }
         }
 
         return alias.type.substituting(bindings, resolving: underlying)
+    }
+
+    /// Whether a type a head writes takes the type, each type parameter in it
+    /// bound to the type standing at it: the two are one type but for those,
+    /// and what one type parameter stands for twice is one type.
+    private func binds(
+        _ head: TypeSpelling,
+        to type: TypeSpelling,
+        in bindings: inout [String: TypeSpelling],
+        through read: Set<Name>
+    ) throws(Cycle) -> Bool {
+        let head = underlying(head)
+
+        if case let .parameter(parameter, _) = head {
+            guard let bound = bindings[parameter] else {
+                bindings[parameter] = type
+
+                return true
+            }
+
+            return try resolved(bound, through: read) == resolved(type, through: read)
+        }
+
+        let type = underlying(type)
+        var others = type.parts[...]
+
+        guard head.mapParts({ part in others.popFirst() ?? part }) == type, others.isEmpty else { return false }
+
+        for (part, other) in zip(head.parts, type.parts) {
+            guard try binds(part, to: other, in: &bindings, through: read) else { return false }
+        }
+
+        return true
     }
 
     /// The full name an alias of this spelling is declared under, with the

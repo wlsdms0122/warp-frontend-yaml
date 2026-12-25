@@ -227,12 +227,15 @@ struct DeclarationsTests {
         ("Lib.Wrapper<Lib.Word>.Kept", true),
         ("Lib.Wrapper<Array<Lib.Word>>.Deep", true),
         ("Lib.Wrapper<Int>.Spelled", true),
+        ("Lib.Wrapper<Dictionary<String, Int?>>.Value", true),
+        ("Lib.Wrapper<Int>.Every", true),
         ("Lib.Word", false),
         ("Lib.Box", false),
         ("Lib.Round", false),
         ("Lib.Ring", false),
         ("Lib.Wrapper<Int>.Item", false),
         ("Lib.Wrapper<Int>.Grow", false),
+        ("Lib.Wrapper<Dictionary<String, Int>>.Value", false),
         ("Lib.Wrapper<Int>.Kept", false),
         ("Lib.Wrapper.Held", false),
         ("Lib.Maybe<Int>", false),
@@ -263,6 +266,8 @@ struct DeclarationsTests {
           "Lib.Wrapper<String>": { types: { Kept: "Int?" } }
           "Lib.Wrapper<Array<String>>": { types: { Deep: "Int?" } }
           "Lib.Wrapper<Lib.Num>": { types: { Spelled: "Int?" } }
+          "Lib.Wrapper<Dictionary<some K, some V>>": { types: { Value: some V } }
+          Lib.Wrapper: { types: { Every: "Int?" } }
         procedures:
           Lib.ask: { parameters: [ { name: of, type: String }, { name: held, type: "\(type)" } ] }
         """)).reading(aliasesOf: [other])
