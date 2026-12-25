@@ -296,8 +296,8 @@ struct ExpressionSugarTests {
 
     // MARK: - Public
     // MARK: - Private
-    // A text named `App` declaring `declaring` beside `f`, whose body is one
-    // statement of `expression`.
+    /// A text named `App` declaring `declaring` beside `f`, whose body is one
+    /// statement of `expression`.
     private func text(holding expression: String, declaring: String = "") -> String {
         """
         name: App
@@ -305,7 +305,7 @@ struct ExpressionSugarTests {
         """
     }
 
-    // The same, as the document names it.
+    /// The same, as the document names it.
     private func document(holding expression: String, declaring: String = "") -> String {
         """
         procedures: { \(declaring.isEmpty ? "" : "\(declaring), ")App.f: { body: [ { value: \(expression) } ] } }

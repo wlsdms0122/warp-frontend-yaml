@@ -7,36 +7,36 @@
 
 import Foundation
 
-// What a document's program uses and does not declare, by WARP-10's
-// imports list: the procedures it sends, and the types, contracts and type
-// members' spellings it names in a declaration, a bound, a local binding, a
-// cast, a closure's signature, an extension or what a type satisfies. A type
-// member after an applied type, `App.Wrapper<String>.Item`, names the type
-// and the type member's spelling, `App.Wrapper` and `App.Wrapper.Item`. A
-// document declares the spelling of each type member it gives, in a type's
-// declaration or in an extension. A name the language declares, `Self` and
-// a type `Self` names are none of them. What a type may fail with names no
-// type a link resolves. Which claims of other documents a document stands
-// on is its build's, so the list holds none.
+/// What a document's program uses and does not declare, by WARP-10's
+/// imports list: the procedures it sends, and the types, contracts and type
+/// members' spellings it names in a declaration, a bound, a local binding, a
+/// cast, a closure's signature, an extension or what a type satisfies. A type
+/// member after an applied type, `App.Wrapper<String>.Item`, names the type
+/// and the type member's spelling, `App.Wrapper` and `App.Wrapper.Item`. A
+/// document declares the spelling of each type member it gives, in a type's
+/// declaration or in an extension. A name the language declares, `Self` and
+/// a type `Self` names are none of them. What a type may fail with names no
+/// type a link resolves. Which claims of other documents a document stands
+/// on is its build's, so the list holds none.
 struct Imports {
     // MARK: - Property
-    // The names the language declares, which no document declares.
+    /// The names the language declares, which no document declares.
     private static let language: Set<String> = [
         "Any", "Never", "Null", "Bool", "Int", "Double", "String", "Array", "Dictionary", "Optional", "Procedure",
         "Hashable", "Failure", "Round", "Some"
     ]
     private static let selfType = "Self"
 
-    // The names, in name order.
+    /// The names, in name order.
     let names: [String]
 
-    // The node each name is first written at, and whether it is a callee
-    // there.
+    /// The node each name is first written at, and whether it is a callee
+    /// there.
     private let written: [String: (at: Tree, isSent: Bool)]
 
     // MARK: - Initializer
-    // The imports of a document as the passes before finished it, every
-    // name in it written in full.
+    /// The imports of a document as the passes before finished it, every
+    /// name in it written in full.
     init(of document: Tree) throws {
         var sends: [String: Tree] = [:]
         var mentions: [String: Tree] = [:]
@@ -100,16 +100,16 @@ struct Imports {
     }
 
     // MARK: - Public
-    // The name written first that none of these declarations has, with
-    // the node it is written at and whether it is a callee there, and
-    // nothing where each is. A spelling that is no name is the load's.
+    /// The name written first that none of these declarations has, with
+    /// the node it is written at and whether it is a callee there, and
+    /// nothing where each is. A spelling that is no name is the load's.
     func unfound(by declarations: Declarations) -> (name: String, at: Tree, isSent: Bool)? {
         first { spelling in (try? Name(spelling)).map { name in !declarations.declares(name) } ?? false }
     }
 
-    // The name written first of those `picked` takes, with the node it is
-    // written at and whether it is a callee there, and nothing where it
-    // takes none.
+    /// The name written first of those `picked` takes, with the node it is
+    /// written at and whether it is a callee there, and nothing where it
+    /// takes none.
     func first(where picked: (String) -> Bool) -> (name: String, at: Tree, isSent: Bool)? {
         names
             .filter(picked)
@@ -120,9 +120,9 @@ struct Imports {
     }
 
     // MARK: - Private
-    // The names of types and contracts a type spelling writes and the
-    // spellings of the type members it names after an applied type, and none
-    // for one that does not read, which the load refuses.
+    /// The names of types and contracts a type spelling writes and the
+    /// spellings of the type members it names after an applied type, and none
+    /// for one that does not read, which the load refuses.
     private static func names(in spelling: String) -> Set<String> {
         guard let type = try? TypeSpelling(spelling) else { return [] }
 
@@ -137,9 +137,9 @@ struct Imports {
         return names
     }
 
-    // The spelling of each type member the document gives, under its type's
-    // declaration or an extension's head. A head that extends no type gives
-    // none.
+    /// The spelling of each type member the document gives, under its type's
+    /// declaration or an extension's head. A head that extends no type gives
+    /// none.
     private static func typeMembers(givenIn document: Tree) -> Set<String> {
         var owners: [(type: String, given: Tree)] = (document["types"]?.dictionaryValue ?? [:]).map { type, declaration in
             (type, declaration)
@@ -158,16 +158,16 @@ struct Imports {
         }
     }
 
-    // Each name at this node, where no node the text writes before it is
-    // noted for it.
+    /// Each name at this node, where no node the text writes before it is
+    /// noted for it.
     private static func note(_ names: some Sequence<String>, at node: Tree, in noted: inout [String: Tree]) {
         for name in names where noted[name].map({ written in precedes(node, written) }) ?? true {
             noted[name] = node
         }
     }
 
-    // Whether the text writes one node before another, a node with no
-    // position first.
+    /// Whether the text writes one node before another, a node with no
+    /// position first.
     private static func precedes(_ node: Tree, _ other: Tree) -> Bool {
         let left = node.position.map { position in [position.line, position.column] } ?? []
         let right = other.position.map { position in [position.line, position.column] } ?? []
@@ -175,12 +175,12 @@ struct Imports {
         return left.lexicographicallyPrecedes(right)
     }
 
-    // The keys of a table, and none where it is no dictionary.
+    /// The keys of a table, and none where it is no dictionary.
     private static func keys(of table: Tree?) -> Set<String> {
         Set(table?.dictionaryValue?.keys.map { key in key } ?? [])
     }
 
-    // Whether the language declares the name, or `Self` stands for it.
+    /// Whether the language declares the name, or `Self` stands for it.
     private static func isDeclaredByTheLanguage(_ name: String) -> Bool {
         language.contains(name) || name == selfType || name.hasPrefix("\(selfType).")
     }

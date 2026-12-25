@@ -7,11 +7,11 @@
 
 import Foundation
 
-// What the Front refuses the texts handed to it with: every refusal it
-// finds, once each, by the text each stands in and then by position. Declarations
-// that do not read are refused alone, since every body reads them. Once
-// they read, each procedure body is read on its own, and each body refused
-// says why.
+/// What the Front refuses the texts handed to it with: every refusal it
+/// finds, once each, by the text each stands in and then by position. Declarations
+/// that do not read are refused alone, since every body reads them. Once
+/// they read, each procedure body is read on its own, and each body refused
+/// says why.
 public struct TextRefused: Error, Sendable, Equatable, CustomStringConvertible {
     // MARK: - Property
     public let refusals: [AuthoringError]
@@ -40,8 +40,8 @@ public struct TextRefused: Error, Sendable, Equatable, CustomStringConvertible {
 
     // MARK: - Public
     // MARK: - Private
-    // Where a refusal stands, to order by: a text alone before texts handed
-    // together, and a refusal of a spot before one of no spot.
+    /// Where a refusal stands, to order by: a text alone before texts handed
+    /// together, and a refusal of a spot before one of no spot.
     private static func spot(of refusal: AuthoringError) -> [Int] {
         let position = refusal.position.map { position in [position.line, position.column] } ?? [Int.max, Int.max]
 

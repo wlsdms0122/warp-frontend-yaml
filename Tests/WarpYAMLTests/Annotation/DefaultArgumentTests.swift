@@ -9,8 +9,8 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// A parameter's `default:` is spent at its declaration: the parameter reads
-// `T?`, and the body first binds it to what it was handed or the default.
+/// A parameter's `default:` is spent at its declaration: the parameter reads
+/// `T?`, and the body first binds it to what it was handed or the default.
 @Suite("A default is spent at the declaration")
 struct DefaultArgumentTests {
     // MARK: - Property
@@ -624,8 +624,8 @@ struct DefaultArgumentTests {
 
     // MARK: - Public
     // MARK: - Private
-    // The steps from a procedure to what its first binding's closure
-    // returns: the default the text wrote.
+    /// The steps from a procedure to what its first binding's closure
+    /// returns: the default the text wrote.
     private static let returned: [Origin.Step] = [
         "body", 0, "value", "call", "arguments", 1, "closure", "body", 0, "value", "return"
     ]

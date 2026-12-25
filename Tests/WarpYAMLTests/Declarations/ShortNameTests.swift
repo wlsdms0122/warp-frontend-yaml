@@ -9,13 +9,13 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// A text names what it uses short: the declarations of `Standard` and of
-// the texts and interfaces its caller hands, after its own.
+/// A text names what it uses short: the declarations of `Standard` and of
+/// the texts and interfaces its caller hands, after its own.
 @Suite("A text names what it uses by short names")
 struct ShortNameTests {
     // MARK: - Property
-    // A document another text uses: a type with a member, a procedure,
-    // and a private procedure.
+    /// A document another text uses: a type with a member, a procedure,
+    /// and a private procedure.
     private static let library = """
     name: Lib
     types:

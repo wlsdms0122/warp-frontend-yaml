@@ -7,14 +7,14 @@
 
 import Foundation
 
-// An interface text into its tree: a module's declarations without their
-// implementation, `(interface "0.1")` first, its imports, types, enums among
-// them, contracts, extensions and procedures in a document's nodes, each a
-// procedure's signature and no body. This refuses what has no tree, an interface of
-// a language version the one this front end writes does not read, and what an
-// interface does not write: a constant, a module variable, a body, an
-// access, and a key written twice. The names and signatures the tree holds
-// are `Declarations`' to read.
+/// An interface text into its tree: a module's declarations without their
+/// implementation, `(interface "0.1")` first, its imports, types, enums among
+/// them, contracts, extensions and procedures in a document's nodes, each a
+/// procedure's signature and no body. This refuses what has no tree, an interface of
+/// a language version the one this front end writes does not read, and what an
+/// interface does not write: a constant, a module variable, a body, an
+/// access, and a key written twice. The names and signatures the tree holds
+/// are `Declarations`' to read.
 struct InterfaceReader {
     // MARK: - Property
     // MARK: - Initializer
@@ -121,8 +121,8 @@ struct InterfaceReader {
     }
 
     // MARK: - Private
-    // A struct's declaration. It always writes `struct`, a struct with no
-    // field included.
+    /// A struct's declaration. It always writes `struct`, a struct with no
+    /// field included.
     private func structure(_ nodes: ArraySlice<Element>) throws(AuthoringError) -> Tree {
         var fields: [String: Tree] = [:]
         var declaration: [String: Tree] = [:]
@@ -160,8 +160,8 @@ struct InterfaceReader {
         return .dictionary(declaration)
     }
 
-    // An enum's declaration: each case by its name, holding the fields it
-    // carries, `{}` for one carrying nothing.
+    /// An enum's declaration: each case by its name, holding the fields it
+    /// carries, `{}` for one carrying nothing.
     private func enumeration(_ nodes: ArraySlice<Element>) throws(AuthoringError) -> Tree {
         var cases: [String: Tree] = [:]
         var declaration: [String: Tree] = [:]
@@ -244,7 +244,7 @@ struct InterfaceReader {
         return .dictionary(declaration)
     }
 
-    // An extension's head, the key it stands under, and what it gives.
+    /// An extension's head, the key it stands under, and what it gives.
     private func extensionGiven(
         _ nodes: [Element],
         at position: Origin.Position
@@ -272,8 +272,8 @@ struct InterfaceReader {
         return (head, .dictionary(declaration))
     }
 
-    // What a struct's declaration and an extension both give a type: the
-    // contracts it adopts, its type members and its members.
+    /// What a struct's declaration and an extension both give a type: the
+    /// contracts it adopts, its type members and its members.
     private func given(
         _ word: String,
         _ operands: [Element],
@@ -308,8 +308,8 @@ struct InterfaceReader {
         }
     }
 
-    // A procedure's signature: what a procedure, a member and a contract's
-    // procedure write in an interface.
+    /// A procedure's signature: what a procedure, a member and a contract's
+    /// procedure write in an interface.
     private func procedure(_ nodes: ArraySlice<Element>) throws(AuthoringError) -> Tree {
         var signature: [String: Tree] = [:]
         var parameters: [Tree] = []
@@ -362,7 +362,7 @@ struct InterfaceReader {
         return .dictionary(signature)
     }
 
-    // `(parameter f)` or `(parameter f (type T))`.
+    /// `(parameter f)` or `(parameter f (type T))`.
     private func parameter(_ operands: [Element], at position: Origin.Position) throws(AuthoringError) -> Tree {
         guard let first = operands.first, operands.count <= 2 else {
             throw AuthoringError("'parameter' takes a name and its type", at: position)
@@ -383,7 +383,7 @@ struct InterfaceReader {
         return .dictionary(parameter)
     }
 
-    // `(failing (anything))` writes `anything`, and `(failing a b)` the names.
+    /// `(failing (anything))` writes `anything`, and `(failing a b)` the names.
     private func failing(_ operands: [Element]) throws(AuthoringError) -> Tree {
         if operands.count == 1, case let .list(elements, _) = operands[0] {
             guard elements.count == 1, case .atom(.name("anything"), _) = elements[0] else {
@@ -396,8 +396,8 @@ struct InterfaceReader {
         return .array(try operands.map { operand throws(AuthoringError) in .string(try name(operand)) })
     }
 
-    // A name and a type: a type a document declares, a type member, a same
-    // type.
+    /// A name and a type: a type a document declares, a type member, a same
+    /// type.
     private func typeMember(
         _ operands: [Element],
         at position: Origin.Position
@@ -407,8 +407,8 @@ struct InterfaceReader {
         return (try name(operands[0]), try TypeSpelling(operands[1]).spelling)
     }
 
-    // A name and the contracts bounding it, `K: App.Named & Hashable`: a
-    // struct's type parameter, a contract's type.
+    /// A name and the contracts bounding it, `K: App.Named & Hashable`: a
+    /// struct's type parameter, a contract's type.
     private func bounded(_ operands: [Element], at position: Origin.Position) throws(AuthoringError) -> String {
         guard let first = operands.first else { throw AuthoringError("a name is written here", at: position) }
 
@@ -419,8 +419,8 @@ struct InterfaceReader {
         return "\(name): \(try joined(Array(operands.dropFirst()), by: " & ", cutAt: ["&"], at: position))"
     }
 
-    // Names the tree joins into one string, each read back by cutting at
-    // `cuts`: one holding a cut, or white space at an end, has no text.
+    /// Names the tree joins into one string, each read back by cutting at
+    /// `cuts`: one holding a cut, or white space at an end, has no text.
     private func joined(
         _ operands: [Element],
         by separator: String,
@@ -448,7 +448,7 @@ struct InterfaceReader {
         return names.joined(separator: separator)
     }
 
-    // A declaration's name, the first of its operands.
+    /// A declaration's name, the first of its operands.
     private func key(_ operands: [Element], at position: Origin.Position) throws(AuthoringError) -> String {
         guard let first = operands.first else {
             throw AuthoringError("a declaration is written with its name", at: position)
@@ -465,7 +465,7 @@ struct InterfaceReader {
         return name
     }
 
-    // A node's word and its operands.
+    /// A node's word and its operands.
     private func node(_ element: Element) throws(AuthoringError) -> (String, [Element]) {
         guard case let .list(elements, _) = element, case let .atom(.name(word), _) = elements.first else {
             throw AuthoringError("a node is a list beginning with its word", at: element.position)
@@ -474,7 +474,7 @@ struct InterfaceReader {
         return (word, Array(elements.dropFirst()))
     }
 
-    // `value` under `key` in the dictionary `table` of `dictionary`.
+    /// `value` under `key` in the dictionary `table` of `dictionary`.
     private func put(
         _ value: Tree,
         under key: String,

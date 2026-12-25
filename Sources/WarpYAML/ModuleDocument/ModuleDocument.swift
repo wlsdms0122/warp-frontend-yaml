@@ -7,15 +7,15 @@
 
 import Foundation
 
-// The texts of one module, each spent on its own, written as the module's one
-// document. Each text's private procedures are given spellings the document
-// holds apart, under `PrivateRenaming`. What each text declares is then
-// laid into one tree: a name two texts declare is refused where the later
-// one declares it, and two texts extending one head give it what each
-// gives. A node holding what several texts wrote stands where the first of
-// them wrote it. A struct or an enum the module declares is given in its
-// declaration what an extension of the type gives every value of it, since
-// that is where a document writes it.
+/// The texts of one module, each spent on its own, written as the module's one
+/// document. Each text's private procedures are given spellings the document
+/// holds apart, under `PrivateRenaming`. What each text declares is then
+/// laid into one tree: a name two texts declare is refused where the later
+/// one declares it, and two texts extending one head give it what each
+/// gives. A node holding what several texts wrote stands where the first of
+/// them wrote it. A struct or an enum the module declares is given in its
+/// declaration what an extension of the type gives every value of it, since
+/// that is where a document writes it.
 struct ModuleDocument {
     // MARK: - Property
     private static let tables = ["types", "contracts", "procedures", "const", "var"]
@@ -23,23 +23,23 @@ struct ModuleDocument {
     private static let typesKey = "types"
     private static let satisfiesKey = "satisfies"
 
-    // What an extension and a type's declaration give a type under a name.
+    /// What an extension and a type's declaration give a type under a name.
     private static let given = ["procedures", "types"]
 
-    // What a type's declaration writes where every value of the type has
-    // what is given to it.
+    /// What a type's declaration writes where every value of the type has
+    /// what is given to it.
     private static let nominal = ["struct", "enum"]
 
-    // The module's document, before it is finished the one way.
+    /// The module's document, before it is finished the one way.
     let document: Tree
 
-    // The spelling a text wrote, by the spelling the document gives each
-    // private procedure it renames.
+    /// The spelling a text wrote, by the spelling the document gives each
+    /// private procedure it renames.
     let spellings: [String: String]
 
     // MARK: - Initializer
-    // Texts written in full, and the declarations they reach beside the
-    // module's own.
+    /// Texts written in full, and the declarations they reach beside the
+    /// module's own.
     init(of texts: [Tree], beside reached: Declarations) throws {
         let renaming = try PrivateRenaming(of: texts, beside: reached)
 
@@ -51,9 +51,9 @@ struct ModuleDocument {
 
     // MARK: - Public
     // MARK: - Private
-    // The texts' keys laid into one tree, in the order the texts are handed.
-    // A key that is no table is written once, or the same by every text
-    // writing it.
+    /// The texts' keys laid into one tree, in the order the texts are handed.
+    /// A key that is no table is written once, or the same by every text
+    /// writing it.
     private static func gathered(_ texts: [Tree]) throws(AuthoringError) -> Tree {
         var entries: [String: Tree] = [:]
 
@@ -82,8 +82,8 @@ struct ModuleDocument {
         return texts[0].holding(.dictionary(entries))
     }
 
-    // Two tables of declarations as one, the declarations under one name
-    // laid together by `join`.
+    /// Two tables of declarations as one, the declarations under one name
+    /// laid together by `join`.
     private static func declared(
         _ first: Tree,
         _ second: Tree,
@@ -102,14 +102,14 @@ struct ModuleDocument {
         return first.holding(.dictionary(table))
     }
 
-    // A name declared once, refused where it is declared again.
+    /// A name declared once, refused where it is declared again.
     private static func declaredOnce(_ name: String, _ first: Tree, _ second: Tree) throws(AuthoringError) -> Tree {
         let earlier = first.text.map { text in ", first in text \(text)" } ?? ""
 
         throw AuthoringError("'\(name)' is declared twice in one module\(earlier)", at: second)
     }
 
-    // Two extensions of one head as one, giving it what each gives.
+    /// Two extensions of one head as one, giving it what each gives.
     private static func extended(_ head: String, _ first: Tree, _ second: Tree) throws(AuthoringError) -> Tree {
         guard let held = first.dictionaryValue, let added = second.dictionaryValue else {
             throw AuthoringError("'\(head)' is extended apart by two texts of one module", at: second)
@@ -118,9 +118,9 @@ struct ModuleDocument {
         return first.holding(.dictionary(try giving(added, to: held)))
     }
 
-    // What `added` gives a type laid beside what `held` gives it: the
-    // contracts it satisfies listed together, and its members, each declared
-    // once. Anything else is written once, or the same by both.
+    /// What `added` gives a type laid beside what `held` gives it: the
+    /// contracts it satisfies listed together, and its members, each declared
+    /// once. Anything else is written once, or the same by both.
     private static func giving(_ added: [String: Tree], to held: [String: Tree]) throws(AuthoringError) -> [String: Tree] {
         var given = held
 
@@ -143,10 +143,10 @@ struct ModuleDocument {
         return given
     }
 
-    // The document with each extension of a struct or an enum it declares,
-    // written by the type's name alone, given in the type's declaration. An
-    // extension writing anything but what a declaration gives stays, for the
-    // load to read.
+    /// The document with each extension of a struct or an enum it declares,
+    /// written by the type's name alone, given in the type's declaration. An
+    /// extension writing anything but what a declaration gives stays, for the
+    /// load to read.
     private static func folded(_ document: Tree) throws(AuthoringError) -> Tree {
         guard
             var entries = document.dictionaryValue,

@@ -9,8 +9,8 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// A procedure's description and a parameter's hint leave the text beside the
-// document, by the names the document declares, and never inside it.
+/// A procedure's description and a parameter's hint leave the text beside the
+/// document, by the names the document declares, and never inside it.
 @Suite("A text's prose is handed back beside its document")
 struct AnnotationTests {
     // MARK: - Property

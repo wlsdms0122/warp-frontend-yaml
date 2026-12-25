@@ -7,10 +7,10 @@
 
 import Foundation
 
-// What a call into a procedure is written against: its parameters in order,
-// what it returns, what it may fail with, whether it is const and isolated,
-// and who may send it. What a document leaves out is held as its absence: no
-// return type is `Null`, no throws clause fails with nothing.
+/// What a call into a procedure is written against: its parameters in order,
+/// what it returns, what it may fail with, whether it is const and isolated,
+/// and who may send it. What a document leaves out is held as its absence: no
+/// return type is `Null`, no throws clause fails with nothing.
 struct ProcedureSignature: Sendable, Hashable {
     // MARK: - Property
     let parameters: [ProcedureParameter]
@@ -20,8 +20,8 @@ struct ProcedureSignature: Sendable, Hashable {
     let isolated: Bool
     let access: AccessLevel
 
-    // The signature as a document's tree writes it, what it leaves out
-    // unwritten.
+    /// The signature as a document's tree writes it, what it leaves out
+    /// unwritten.
     var tree: Tree {
         var fields: [String: Tree] = [:]
 
@@ -76,8 +76,8 @@ struct ProcedureSignature: Sendable, Hashable {
         self.access = access
     }
 
-    // A procedure's signature as a document's tree writes it, its body and
-    // what else it holds left alone.
+    /// A procedure's signature as a document's tree writes it, its body and
+    /// what else it holds left alone.
     init(_ tree: Tree) throws {
         self.init(
             parameters: try (tree["parameters"]?.arrayValue ?? []).map(ProcedureParameter.init),
@@ -91,7 +91,7 @@ struct ProcedureSignature: Sendable, Hashable {
 
     // MARK: - Public
     // MARK: - Private
-    // `anything`, or the failures listed.
+    /// `anything`, or the failures listed.
     private static func failing(_ tree: Tree?) -> ThrowsClause? {
         switch tree?.content {
         case .string("anything")?:

@@ -9,8 +9,8 @@ import Foundation
 import Testing
 import WarpYAML
 
-// A closure standing where a procedure type is written takes what its
-// signature leaves out from that type.
+/// A closure standing where a procedure type is written takes what its
+/// signature leaves out from that type.
 @Suite("A closure is completed from its slot")
 struct ElaboratorTests {
     // MARK: - Property
@@ -400,6 +400,152 @@ struct ElaboratorTests {
             returns: Int
             body:
               - { value: { return: 0 } }
+        """)
+    }
+
+    @Test("an alias in what a type member's spelling applies, or in its head, is read as the type it spells", arguments: [
+        ("Wrapper<Word>.Run", "Int"),
+        ("Wrapper<Int>.Go", "Int"),
+        ("Wrapper<Num>.Go", "Int"),
+        ("Wrapper<Array<Word>>.Deep", "Int"),
+        ("Wrapper<Words>.Deep", "Int"),
+        ("Wrapper<(Num) -> Word>.Call", "Int"),
+        ("Wrapper<Wrapper<Word>.Item>.Run", "Int"),
+        ("Wrapper<Wrapper<Step>.Item>.Item", "Int"),
+        ("Wrapper<Word>.Handler", "Word"),
+        ("Pair<Word, String>.Same", "Word"),
+        ("Shelf<Sack>.Each", "Bag.Item"),
+        ("Rack<Crate>.Key", "Bag.Item"),
+        ("Array<Wrapper<Word>.Run>", "Int")
+    ])
+    func anAliasUnderAHeadIsTheTypeItSpells(slot: String, type: String) throws {
+        try expectFilled(at: slot, with: type)
+    }
+
+    @Test("a type parameter within a head is the type standing there, and a bare head takes every type", arguments: [
+        ("Wrapper<Array<String>>.Nest", "String"),
+        ("Wrapper<Array<Word>>.Nest", "Word"),
+        ("Wrapper<Words>.Nest", "String"),
+        ("Wrapper<Dictionary<Word, Array<Num>>>.Deeper", "Num"),
+        ("Wrapper<Step>.Taking", "Int"),
+        ("Wrapper<Int?>.Maybe", "Int"),
+        ("Wrapper<Pair<String, Int>>.Paired", "String"),
+        ("Wrapper<Wrapper<Word>.Boxed>.Twice", "Word"),
+        ("Pair<Words, String>.Lined", "String"),
+        ("Wrapper<String>.Plain", "Int"),
+        ("Array<Word>.Every", "Int")
+    ])
+    func aHeadTakesTheTypeStandingInIt(slot: String, type: String) throws {
+        try expectFilled(at: slot, with: type)
+    }
+
+    @Test("a slot whose head does not take what it applies, or whose alias a used module does not declare, leaves the closure", arguments: [
+        "Wrapper<Int>.Run",
+        "Pair<Word, Int>.Same",
+        "Wrapper<String>.Nest",
+        "Wrapper<Pair<String, String>>.Paired",
+        "Pair<Words, Int>.Lined",
+        "Wrapper<String>.Knot",
+        "Wrapper<Other.Str>.Run",
+        "Other.Step"
+    ])
+    func aSlotNoAliasReadsLeavesTheClosure(slot: String) throws {
+        // Given
+        let sut = try depending(onASlotOf: slot)
+        let closure = "{ closure: { parameters: [ n: {} ], result: 7 } }"
+
+        // When
+        let document = try sut.document(from: Self.asking(closure))
+
+        // Then
+        try expectDocument(document, is: """
+        warp: "0.1"
+        imports: [ Lib.ask ]
+        procedures:
+          App.entry:
+            access: public
+            returns: Int
+            body:
+              - value:
+                  return:
+                    call:
+                      procedure: Lib.ask
+                      arguments:
+                        - closure: { parameters: [ { name: "n" } ], body: [ { value: { return: 7 } } ] }
+        """)
+    }
+
+    @Test("a position whose alias names the callee's type parameter is left to the closure", arguments: [
+        ("Wrapper<some T>.Handler", "returns: Int, "),
+        ("Wrapper<some T>.Handler?", "returns: Int, "),
+        ("Wrapper<some T>.Mapper", ""),
+        ("Wrapper<Array<some U>>.Nest", "returns: Int, "),
+        ("Shelf<some C: Container>.Each", "returns: Int, "),
+        ("Wrapper<Wrapper<some T>.Handler>.Item", "returns: Int, ")
+    ])
+    func anAliasNamingTheCalleesTypeParameterIsLeft(slot: String, returns: String) throws {
+        // Given. The text's own procedure has type parameters of those names
+        let sut = try depending(onASlotOf: slot)
+
+        // When
+        let document = try sut.document(from: """
+        name: App
+        uses: [ Lib ]
+        procedures:
+          entry:
+            parameters: [ t: some T, u: some U, c: some C ]
+            returns: Int
+            result: { call: { procedure: ask, arguments: [ { closure: { parameters: [ n: {} ], result: 7 } } ] } }
+        """)
+
+        // Then
+        try expectDocument(document, is: """
+        warp: "0.1"
+        imports: [ Lib.ask ]
+        procedures:
+          App.entry:
+            parameters: [ { name: t, type: some T }, { name: u, type: some U }, { name: c, type: some C } ]
+            returns: Int
+            body:
+              - value:
+                  return:
+                    call:
+                      procedure: Lib.ask
+                      arguments:
+                        - closure: { parameters: [ { name: "n" } ], \(returns)body: [ { value: { return: 7 } } ] }
+        """)
+    }
+
+    @Test("a closure bound at an alias naming its own procedure's type parameter takes it")
+    func anAliasNamingTheProceduresOwnTypeParameterIsTaken() throws {
+        // Given
+        let sut = try depending(onASlotOf: "Int")
+
+        // When
+        let document = try sut.document(from: """
+        name: App
+        uses: [ Lib ]
+        procedures:
+          entry:
+            parameters: [ t: some T ]
+            body: [ { let: step, type: Wrapper<some T>.Mapper, value: { closure: { parameters: [ n: {} ], result: { ref: n } } } } ]
+        """)
+
+        // Then
+        try expectDocument(document, is: """
+        warp: "0.1"
+        imports: [ Lib.Wrapper, Lib.Wrapper.Mapper ]
+        procedures:
+          App.entry:
+            parameters: [ { name: t, type: some T } ]
+            body:
+              - let: step
+                type: Lib.Wrapper<some T>.Mapper
+                value:
+                  closure:
+                    parameters: [ { name: "n", type: some T } ]
+                    returns: some T
+                    body: [ { value: { return: { ref: "n" } } } ]
         """)
     }
 
@@ -893,4 +1039,91 @@ struct ElaboratorTests {
 
     // MARK: - Public
     // MARK: - Private
+    /// Expects a closure leaving its signature out at the slot to be spent as
+    /// the one writing its parameter's type and `returns`.
+    private func expectFilled(at slot: String, with type: String) throws {
+        // Given
+        let sut = try depending(onASlotOf: slot)
+        let isListed = slot.hasSuffix(".Run>")
+        let handed = { (closure: String) in isListed ? "[ \(closure) ]" : closure }
+
+        // When
+        let left = try sut.document(from: Self.asking(handed("{ closure: { parameters: [ n: {} ], result: 7 } }")))
+        let written = try sut.document(
+            from: Self.asking(handed("{ closure: { parameters: [ n: \"\(type)\" ], returns: Int, result: 7 } }"))
+        )
+
+        // Then
+        #expect(left.document == written.document)
+    }
+
+    /// The front end handed `Lib`, whose `ask` takes one argument of the type,
+    /// and `Other`, which `Lib` uses.
+    private func depending(onASlotOf type: String) throws -> YAMLFrontend {
+        let library = """
+        name: Lib
+        uses: [ Other ]
+        contracts:
+          Container: { types: [ Item ] }
+          Holder: { types: [ "Item: Container" ] }
+        types:
+          Word: String
+          Num: Int
+          Words: "Array<String>"
+          Step: "(Int) -> Int"
+          Bag: { struct: { item: Int }, satisfies: [ Container ], types: { Item: Int } }
+          Sack: Bag
+          Crate: { struct: { bag: Bag }, satisfies: [ Holder ], types: { Item: Bag } }
+          Shelf:
+            typeParameters: [ "T: Container" ]
+            struct: { of: some T }
+            types: { Each: "(some T.Item) -> Int" }
+          Rack:
+            typeParameters: [ "T: Holder" ]
+            struct: { of: some T }
+            types: { Key: "(some T.Item.Item) -> Int" }
+          Pair: { typeParameters: [ A, B ], struct: { a: some A, b: some B } }
+          Wrapper:
+            typeParameters: [ T ]
+            struct: { item: some T }
+            types: { Handler: "(some T) -> Int", Mapper: "(some T) -> some T", Item: some T, Boxed: Wrapper<some T> }
+        extensions:
+          "Wrapper<String>": { types: { Run: "(Int) -> Int" } }
+          "Wrapper<Num>": { types: { Go: "(Int) -> Int" } }
+          "Wrapper<Array<String>>": { types: { Deep: "(Int) -> Int" } }
+          "Wrapper<(Int) -> String>": { types: { Call: "(Int) -> Int" } }
+          "Wrapper<Array<some T>>": { types: { Nest: "(some T) -> Int" } }
+          "Wrapper<Dictionary<String, Array<some T>>>": { types: { Deeper: "(some T) -> Int" } }
+          "Wrapper<(some T) -> Int>": { types: { Taking: "(some T) -> Int" } }
+          "Wrapper<some T?>": { types: { Maybe: "(some T) -> Int" } }
+          "Wrapper<Pair<some T, Num>>": { types: { Paired: "(some T) -> Int" } }
+          "Wrapper<Wrapper<some T>.Boxed>": { types: { Twice: "(some T) -> Int" } }
+          "Wrapper<Wrapper<String>.Knot>": { types: { Knot: "(Int) -> Int" } }
+          "Pair<some T, some T>": { types: { Same: "(some T) -> Int" } }
+          "Pair<Array<some T>, some T>": { types: { Lined: "(some T) -> Int" } }
+          Wrapper: { types: { Plain: "(Int) -> Int" } }
+          Array: { types: { Every: "(Int) -> Int" } }
+        procedures:
+          ask: { access: public, parameters: [ of: "\(type)" ], returns: Int, result: 0 }
+        """
+        let other = """
+        name: Other
+        types: { Str: String, Step: "(Int) -> Int" }
+        """
+
+        return try sut.depending(on: [.text(library, module: "Lib"), .text(other, module: "Other")])
+    }
+
+    /// A text using `Lib` alone that hands its `ask` the argument.
+    private static func asking(_ argument: String) -> String {
+        """
+        name: App
+        uses: [ Lib ]
+        procedures:
+          entry:
+            access: public
+            returns: Int
+            result: { call: { procedure: ask, arguments: [ \(argument) ] } }
+        """
+    }
 }

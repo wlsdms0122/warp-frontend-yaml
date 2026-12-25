@@ -9,8 +9,8 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// Scalar typing is the parser's work alone. Nothing about procedures is under
-// test here, so nothing about procedures is loaded.
+/// Scalar typing is the parser's work alone. Nothing about procedures is under
+/// test here, so nothing about procedures is loaded.
 @Suite("A scalar's type")
 struct YAMLScalarTypingTests {
     // MARK: - Property

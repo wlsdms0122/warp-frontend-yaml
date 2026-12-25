@@ -7,25 +7,25 @@
 
 import Foundation
 
-// The modules a text uses, which it writes under `uses:` by name, each an
-// identifier: `uses: [ Lib, Host ]`. The text reads the declarations of
-// those modules beside its own module's and `Standard`'s, which every text
-// uses whether or not it names it. The document has no such key, so it is
-// spent here. What the document imports is the front end's to write, so a
-// text writing `imports:` or `importedClaims:` is refused where it writes it.
+/// The modules a text uses, which it writes under `uses:` by name, each an
+/// identifier: `uses: [ Lib, Host ]`. The text reads the declarations of
+/// those modules beside its own module's and `Standard`'s, which every text
+/// uses whether or not it names it. The document has no such key, so it is
+/// spent here. What the document imports is the front end's to write, so a
+/// text writing `imports:` or `importedClaims:` is refused where it writes it.
 struct ModuleUse {
     // MARK: - Property
     static let key = "uses"
 
-    // The modules the text names, each at where it is written.
+    /// The modules the text names, each at where it is written.
     let modules: [(name: Name, at: Tree)]
 
-    // The text with the key spent.
+    /// The text with the key spent.
     let text: Tree
 
     // MARK: - Initializer
-    // A parsed text. `uses:` that is no list of identifiers is refused
-    // where it is written.
+    /// A parsed text. `uses:` that is no list of identifiers is refused
+    /// where it is written.
     init(of text: Tree) throws(AuthoringError) {
         if let key = OneWay.writtenKeys.first(where: { key in text[key] != nil }), let written = text[key] {
             throw AuthoringError(

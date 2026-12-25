@@ -9,9 +9,9 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// A refused text is read again one procedure body at a time: declarations
-// that do not read are refused alone, and once they read every body
-// refused says why.
+/// A refused text is read again one procedure body at a time: declarations
+/// that do not read are refused alone, and once they read every body
+/// refused says why.
 @Suite("Refusals recovered at each body")
 struct RecoveryTests {
     // MARK: - Property
@@ -136,8 +136,8 @@ struct RecoveryTests {
 
     // MARK: - Public
     // MARK: - Private
-    // What each procedure holds as its body, the document's before each
-    // type's.
+    /// What each procedure holds as its body, the document's before each
+    /// type's.
     private static func bodies(of text: Tree) -> [[Tree]] {
         let owned = text["types"]?.dictionaryValue?.values.compactMap { type in type["procedures"] } ?? []
 

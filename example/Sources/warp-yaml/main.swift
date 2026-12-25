@@ -22,7 +22,7 @@ func fail(_ message: String, status: Int32) -> Never {
     exit(status)
 }
 
-// Each refusal a line, at the file `file` names for the text it stands in.
+/// Each refusal a line, at the file `file` names for the text it stands in.
 func fail(_ refused: TextRefused, in file: (Int?) -> String) -> Never {
     let lines = refused.refusals.map { refusal in
         let at = file(refusal.text)

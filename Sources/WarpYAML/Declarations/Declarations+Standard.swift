@@ -8,9 +8,9 @@
 import Foundation
 
 extension Declarations {
-    // `Standard`'s interface as the IR holds it, byte for byte:
-    // `lib/standard/interface/standard.interface.warpt` in the `warp`
-    // submodule. A test holds the two equal.
+    /// `Standard`'s interface as the IR holds it, byte for byte:
+    /// `lib/standard/interface/standard.interface.warpt` in the `warp`
+    /// submodule. A test holds the two equal.
     static let standardInterface = #"""
     (interface "0.1")
 
@@ -549,7 +549,7 @@ extension Declarations {
 
     """#
 
-    // `Standard`'s declarations, read from its interface.
+    /// `Standard`'s declarations, read from its interface.
     static func standard() throws -> Declarations {
         try Declarations().adding(InterfaceReader().read(Data(standardInterface.utf8)))
     }

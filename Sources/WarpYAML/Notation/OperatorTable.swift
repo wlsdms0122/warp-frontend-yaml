@@ -7,10 +7,10 @@
 
 import Foundation
 
-// The operator keys a text writes, each the standard procedure it reaches
-// and the form of the mapping it is written in. The table spells standard
-// procedures that take one argument or two; a key it does not hold is sent
-// as written, and a call it cannot spell is written as a `call`.
+/// The operator keys a text writes, each the standard procedure it reaches
+/// and the form of the mapping it is written in. The table spells standard
+/// procedures that take one argument or two; a key it does not hold is sent
+/// as written, and a call it cannot spell is written as a `call`.
 enum OperatorTable {
     static let spellings: [Name: Spelling] = [
         // Standard.Logic

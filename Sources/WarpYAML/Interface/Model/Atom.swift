@@ -7,7 +7,7 @@
 
 import Foundation
 
-// An atom of the text's first layer, by the kind its first characters say.
+/// An atom of the text's first layer, by the kind its first characters say.
 enum Atom: Sendable, Hashable {
     case null
     case bool(Bool)
@@ -15,6 +15,6 @@ enum Atom: Sendable, Hashable {
     case double(Double)
     case string(String)
     case bytes([UInt8])
-    // A name, written bare or in backticks.
+    /// A name, written bare or in backticks.
     case name(String)
 }

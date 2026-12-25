@@ -9,8 +9,8 @@ import Foundation
 import Testing
 import WarpYAML
 
-// The examples' programs, each spent together, against the `.warp` files
-// beside their texts.
+/// The examples' programs, each spent together, against the `.warp` files
+/// beside their texts.
 @Suite("The example programs")
 struct ExampleTests {
     // MARK: - Property

@@ -7,26 +7,26 @@
 
 import Foundation
 
-// A string put together from text and values, written
-// `{ format: <template>, with: { <name>: <expression>, … } }`: text with
-// `${path}` placeholders and `$$` for a literal `$`. A placeholder's path
-// starts at a binding under `with` and reads on from it. `${` always opens a
-// placeholder, so one left open or holding nothing is refused, and so is a
-// binding no placeholder reads, which the document would hold nowhere. It is
-// spent into
-// `Standard.Text.joined` over the pieces and the empty string, each
-// placeholder asked `Standard.Text.text`; one piece of text alone is that
-// text.
+/// A string put together from text and values, written
+/// `{ format: <template>, with: { <name>: <expression>, … } }`: text with
+/// `${path}` placeholders and `$$` for a literal `$`. A placeholder's path
+/// starts at a binding under `with` and reads on from it. `${` always opens a
+/// placeholder, so one left open or holding nothing is refused, and so is a
+/// binding no placeholder reads, which the document would hold nowhere. It is
+/// spent into
+/// `Standard.Text.joined` over the pieces and the empty string, each
+/// placeholder asked `Standard.Text.text`; one piece of text alone is that
+/// text.
 struct Template {
-    // A piece of the template.
+    /// A piece of the template.
     enum Segment: Equatable {
         case text(String)
         case placeholder(Placeholder)
     }
 
-    // The path a placeholder writes: the binding it starts at, and what it
-    // reads on from there as written, each path between brackets read as a
-    // placeholder of its own.
+    /// The path a placeholder writes: the binding it starts at, and what it
+    /// reads on from there as written, each path between brackets read as a
+    /// placeholder of its own.
     struct Placeholder: Equatable {
         enum Step: Equatable {
             case written(String)
@@ -38,8 +38,8 @@ struct Template {
         let head: String
         let steps: [Step]
 
-        // The bindings this placeholder reads, its head and those of the
-        // paths between its brackets.
+        /// The bindings this placeholder reads, its head and those of the
+        /// paths between its brackets.
         var heads: [String] {
             [head] + steps.flatMap { step in
                 guard case let .path(inner) = step else { return [String]() }
@@ -54,8 +54,8 @@ struct Template {
     }
 
     // MARK: - Property
-    // The keys a template is written under: the text, and what its
-    // placeholders are bound to.
+    /// The keys a template is written under: the text, and what its
+    /// placeholders are bound to.
     static let formatKey = "format"
     static let withKey = "with"
     static let keys: Set<String> = [formatKey, withKey]
@@ -66,14 +66,14 @@ struct Template {
 
     private let segments: [Segment]
 
-    // Where the template is written, and the expressions its placeholders
-    // are bound to.
+    /// Where the template is written, and the expressions its placeholders
+    /// are bound to.
     private let format: Tree
     private let bindings: [String: Tree]
 
     // MARK: - Initializer
-    // A mapping holding `format` and, where its placeholders read values,
-    // `with`.
+    /// A mapping holding `format` and, where its placeholders read values,
+    /// `with`.
     init(of mapping: Tree) throws {
         let entries = mapping.dictionaryValue ?? [:]
         let found = entries.keys.sorted()
@@ -125,7 +125,7 @@ struct Template {
     }
 
     // MARK: - Public
-    // The expression the template stands for, at `format`.
+    /// The expression the template stands for, at `format`.
     func spent() throws -> Tree {
         if segments.count == 1, case let .text(only) = segments[0] {
             return format.making(.string(only))
@@ -154,9 +154,9 @@ struct Template {
     }
 
     // MARK: - Private
-    // The expression a placeholder reads: its binding, or where it reads on,
-    // the binding's path with the rest written after it, each path between
-    // brackets read over the same bindings.
+    /// The expression a placeholder reads: its binding, or where it reads on,
+    /// the binding's path with the rest written after it, each path between
+    /// brackets read over the same bindings.
     private func substituted(_ placeholder: Placeholder) throws -> Tree {
         guard let bound = bindings[placeholder.head] else {
             throw AuthoringError(
@@ -198,7 +198,7 @@ struct Template {
         return bound.making(.dictionary(["ref": .string(path)]))
     }
 
-    // The text and the placeholders of a template.
+    /// The text and the placeholders of a template.
     private static func segments(of text: String, at format: Tree) throws -> [Segment] {
         var segments: [Segment] = []
         var buffer = ""
@@ -254,9 +254,9 @@ struct Template {
         return segments
     }
 
-    // A path: its head up to the first `.`, `?` or `[`, then the rest as
-    // written, with what stands between brackets read as a path of its own
-    // unless it is an integer or a string.
+    /// A path: its head up to the first `.`, `?` or `[`, then the rest as
+    /// written, with what stands between brackets read as a path of its own
+    /// unless it is an integer or a string.
     private static func placeholder(_ written: String, at format: Tree) throws -> Placeholder {
         let text = written.trimmingCharacters(in: whiteSpace)
         let rest = text.firstIndex { character in ".?[".contains(character) } ?? text.endIndex
@@ -307,9 +307,9 @@ struct Template {
         )
     }
 
-    // Where the bracket opened before `start` closes, past the brackets
-    // inside it and what stands between quotes, and nothing where it does
-    // not.
+    /// Where the bracket opened before `start` closes, past the brackets
+    /// inside it and what stands between quotes, and nothing where it does
+    /// not.
     private static func closing(
         _ text: String,
         from start: String.Index,
@@ -350,7 +350,7 @@ struct Template {
         return nil
     }
 
-    // A path between brackets may be written as a placeholder of its own.
+    /// A path between brackets may be written as a placeholder of its own.
     private static func peeled(_ inner: String) -> String {
         guard inner.hasPrefix("${"), inner.hasSuffix("}") else { return inner }
 

@@ -7,21 +7,21 @@
 
 import Foundation
 
-// A call that writes its `arguments` as a mapping names them, a call to a
-// procedure by name writing no `arguments` names none, and the document
-// hands them by position. A call is the `call` mapping, which stands alone
-// wherever an expression is written, so each such call's arguments are put
-// in its callee's order, an Optional parameter the call does not name handed
-// `null`. The callee's signature is the one the declarations in hand hold,
-// and a call to a callee they do not hold is left as written. A call of a
-// value has a procedure type, which names no parameters, so it hands a list.
+/// A call that writes its `arguments` as a mapping names them, a call to a
+/// procedure by name writing no `arguments` names none, and the document
+/// hands them by position. A call is the `call` mapping, which stands alone
+/// wherever an expression is written, so each such call's arguments are put
+/// in its callee's order, an Optional parameter the call does not name handed
+/// `null`. The callee's signature is the one the declarations in hand hold,
+/// and a call to a callee they do not hold is left as written. A call of a
+/// value has a procedure type, which names no parameters, so it hands a list.
 struct ArgumentMatching: Sendable {
     // MARK: - Property
     private static let callKey = "call"
     private static let procedureKey = "procedure"
     private static let argumentsKey = "arguments"
 
-    // The signatures a callee is matched against, the text's own included.
+    /// The signatures a callee is matched against, the text's own included.
     private let declarations: Declarations
 
     // MARK: - Initializer
@@ -30,11 +30,11 @@ struct ArgumentMatching: Sendable {
     }
 
     // MARK: - Public
-    // A document with every call's arguments written by name handed by
-    // position, in its callee's parameter order, an Optional parameter the
-    // call does not name handed `null` at the arguments. The callee is the
-    // full name the call writes. A call of a value hands a list. A call
-    // writing no arguments to a callee taking none is left as written.
+    /// A document with every call's arguments written by name handed by
+    /// position, in its callee's parameter order, an Optional parameter the
+    /// call does not name handed `null` at the arguments. The callee is the
+    /// full name the call writes. A call of a value hands a list. A call
+    /// writing no arguments to a callee taking none is left as written.
     func matched(_ document: Tree) throws -> Tree {
         try Grammar().rewriting(document) { node, kind in
             guard
@@ -97,8 +97,8 @@ struct ArgumentMatching: Sendable {
     }
 
     // MARK: - Private
-    // The procedure a call names, which only its declaration says what the
-    // names are handed to.
+    /// The procedure a call names, which only its declaration says what the
+    /// names are handed to.
     private static func callee(of call: Tree) throws(AuthoringError) -> Name {
         guard let procedure = call[procedureKey] else {
             throw AuthoringError("a call writing its arguments by name names the procedure it calls")

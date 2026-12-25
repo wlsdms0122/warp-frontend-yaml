@@ -7,14 +7,14 @@
 
 import Foundation
 
-// A parameter of a procedure's signature: its name, and its type where one
-// is written. A parameter written with no type takes anything.
+/// A parameter of a procedure's signature: its name, and its type where one
+/// is written. A parameter written with no type takes anything.
 struct ProcedureParameter: Sendable, Hashable {
     // MARK: - Property
     let name: Name
     let type: TypeSpelling?
 
-    // The parameter as a document's tree writes it, `{ name, type }`.
+    /// The parameter as a document's tree writes it, `{ name, type }`.
     var tree: Tree {
         var fields: [String: Tree] = ["name": .string(name.spelling)]
 
@@ -31,7 +31,7 @@ struct ProcedureParameter: Sendable, Hashable {
         self.type = type
     }
 
-    // A parameter as a document's tree writes it, `{ name, type }`.
+    /// A parameter as a document's tree writes it, `{ name, type }`.
     init(_ tree: Tree) throws {
         self.init(
             name: try Name(tree["name"]?.stringValue ?? ""),
