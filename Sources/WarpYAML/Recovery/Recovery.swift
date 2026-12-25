@@ -7,18 +7,18 @@
 
 import Foundation
 
-// A text read again one procedure body at a time, the unit a refused text
-// is recovered at. A body reads the declarations and nothing of another
-// body, so the text with every body emptied refuses what its declarations
-// write, and the text holding one body alone refuses what that body
-// writes.
+/// A text read again one procedure body at a time, the unit a refused text
+/// is recovered at. A body reads the declarations and nothing of another
+/// body, so the text with every body emptied refuses what its declarations
+/// write, and the text holding one body alone refuses what that body
+/// writes.
 struct Recovery {
     // MARK: - Property
-    // The text with every procedure's body empty.
+    /// The text with every procedure's body empty.
     let declarations: Tree
 
-    // The text holding one procedure's body, the others empty, for each
-    // procedure with a body.
+    /// The text holding one procedure's body, the others empty, for each
+    /// procedure with a body.
     let bodies: [Tree]
 
     // MARK: - Initializer
@@ -38,8 +38,8 @@ struct Recovery {
     }
 
     // MARK: - Public
-    // The text with the body of every procedure but `kept` empty, its
-    // `result:` left out, and of every procedure where none is kept.
+    /// The text with the body of every procedure but `kept` empty, its
+    /// `result:` left out, and of every procedure where none is kept.
     static func text(_ text: Tree, holding kept: Grammar.Kind?) throws -> Tree {
         try Grammar().rewriting(text) { node, kind in
             guard case .procedure = kind, kind != kept, runs(node), var entries = node.dictionaryValue else {
@@ -54,8 +54,8 @@ struct Recovery {
     }
 
     // MARK: - Private
-    // Whether a procedure writes what it runs: a body, or `result:`, which is
-    // spent into one.
+    /// Whether a procedure writes what it runs: a body, or `result:`, which is
+    /// spent into one.
     private static func runs(_ procedure: Tree) -> Bool {
         procedure["body"] != nil || procedure[StatementSugar.resultKey] != nil
     }

@@ -12,9 +12,9 @@ import Testing
 @Suite("Declarations name what a text uses by short names and match its arguments")
 struct DeclarationsTests {
     // MARK: - Property
-    // A module a text uses: a struct with a member, a contract with a
-    // requirement, members given under heads, a procedure spelled under the
-    // struct and one spelled under the contract.
+    /// A module a text uses: a struct with a member, a contract with a
+    /// requirement, members given under heads, a procedure spelled under the
+    /// struct and one spelled under the contract.
     private static let library = """
     (interface "0.1")
     (struct Lib.Card
@@ -92,8 +92,8 @@ struct DeclarationsTests {
         #expect(full == "Lib.Card.Item")
         #expect(given == "Int.Unit")
         #expect(try sut.qualified("Item", in: .type) == nil)
-        #expect(sut.alias(.named("Lib.Card.Item", arguments: [])) == (try TypeSpelling("(Int) -> Int")))
-        #expect(sut.alias(.named("Int.Unit", arguments: [])) == .named("String", arguments: []))
+        #expect(sut.underlying(.named("Lib.Card.Item", arguments: [])) == (try TypeSpelling("(Int) -> Int")))
+        #expect(sut.underlying(.named("Int.Unit", arguments: [])) == .named("String", arguments: []))
     }
 
     @Test("a contract's requirement and a procedure spelled under a contract take their last identifier")
@@ -225,11 +225,17 @@ struct DeclarationsTests {
         ("Lib.Wrapper<Lib.Maybe>.Item", true),
         ("Lib.Wrapper<Lib.Wrapper<Int?>.Item>.Item", true),
         ("Lib.Wrapper<Lib.Word>.Kept", true),
+        ("Lib.Wrapper<Array<Lib.Word>>.Deep", true),
+        ("Lib.Wrapper<Int>.Spelled", true),
+        ("Lib.Wrapper<Dictionary<String, Int?>>.Value", true),
+        ("Lib.Wrapper<Int>.Every", true),
         ("Lib.Word", false),
         ("Lib.Box", false),
         ("Lib.Round", false),
+        ("Lib.Ring", false),
         ("Lib.Wrapper<Int>.Item", false),
         ("Lib.Wrapper<Int>.Grow", false),
+        ("Lib.Wrapper<Dictionary<String, Int>>.Value", false),
         ("Lib.Wrapper<Int>.Kept", false),
         ("Lib.Wrapper.Held", false),
         ("Lib.Maybe<Int>", false),
@@ -249,6 +255,8 @@ struct DeclarationsTests {
           Lib.Word: String
           Lib.Round: Lib.Trip
           Lib.Trip: Lib.Round
+          Lib.Ring: "Lib.Ring?"
+          Lib.Num: Int
           Lib.Box: { struct: { item: Int }, types: { Held: "Int?" } }
           Lib.Wrapper:
             typeParameters: [ T ]
@@ -256,6 +264,10 @@ struct DeclarationsTests {
             types: { Held: "some T?", Item: some T, Grow: "Lib.Wrapper<Array<some T>>.Grow" }
         extensions:
           "Lib.Wrapper<String>": { types: { Kept: "Int?" } }
+          "Lib.Wrapper<Array<String>>": { types: { Deep: "Int?" } }
+          "Lib.Wrapper<Lib.Num>": { types: { Spelled: "Int?" } }
+          "Lib.Wrapper<Dictionary<some K, some V>>": { types: { Value: some V } }
+          Lib.Wrapper: { types: { Every: "Int?" } }
         procedures:
           Lib.ask: { parameters: [ { name: of, type: String }, { name: held, type: "\(type)" } ] }
         """)).reading(aliasesOf: [other])

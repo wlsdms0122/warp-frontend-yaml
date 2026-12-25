@@ -9,9 +9,9 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// The value names a place reads: the parameters around it, what the
-// statements before it introduce, and what a construct around it binds for
-// the part it is in.
+/// The value names a place reads: the parameters around it, what the
+/// statements before it introduce, and what a construct around it binds for
+/// the part it is in.
 @Suite("The names a place reads")
 struct ScopeTests {
     // MARK: - Property

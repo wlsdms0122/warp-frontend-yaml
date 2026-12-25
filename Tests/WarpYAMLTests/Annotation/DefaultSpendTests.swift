@@ -101,8 +101,8 @@ struct DefaultSpendTests {
 
     // MARK: - Public
     // MARK: - Private
-    // The text through its naming and its annotation, its defaults, then
-    // its statement and expression shorthands.
+    /// The text through its naming and its annotation, its defaults, then
+    /// its statement and expression shorthands.
     private func defaulted(_ text: String) throws -> Tree {
         let parsed = try parser.parse(text)
         let naming = try Naming(of: parsed, reading: Declarations())
@@ -114,7 +114,7 @@ struct DefaultSpendTests {
         )
     }
 
-    // The statement binding `name` to what it was handed or `default`.
+    /// The statement binding `name` to what it was handed or `default`.
     private func binding(_ name: String, type: String?, default written: String) -> String {
         let declared = type.map { type in " type: \(type)," } ?? ""
         let otherwise = "{ closure: { returns: \(type ?? "Any"), body: [ { value: { return: \(written) } } ] } }"

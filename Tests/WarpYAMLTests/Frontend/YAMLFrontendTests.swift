@@ -9,9 +9,9 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// What a person wrote becomes a document's bytes, compared here with a
-// document written by hand. What a document does once it is loaded, built
-// and run is the IR's, judged by whoever loads it.
+/// What a person wrote becomes a document's bytes, compared here with a
+/// document written by hand. What a document does once it is loaded, built
+/// and run is the IR's, judged by whoever loads it.
 @Suite("The YAML front end")
 struct YAMLFrontendTests {
     // MARK: - Property

@@ -8,8 +8,8 @@
 import Foundation
 import WarpYAML
 
-// A place's steps written by hand the way the spec writes them: a key as a
-// string and a position in a list as an int.
+/// A place's steps written by hand the way the spec writes them: a key as a
+/// string and a position in a list as an int.
 extension Origin.Step: ExpressibleByStringLiteral {
     public init(stringLiteral value: String) {
         self = .key(value)

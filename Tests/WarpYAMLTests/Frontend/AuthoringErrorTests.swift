@@ -9,8 +9,8 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// The refusal an author gets back from what they handed: the Front's own
-// stands at the position of what it refuses, in the text it stands in.
+/// The refusal an author gets back from what they handed: the Front's own
+/// stands at the position of what it refuses, in the text it stands in.
 @Suite("What the author is told")
 struct AuthoringErrorTests {
     // MARK: - Property

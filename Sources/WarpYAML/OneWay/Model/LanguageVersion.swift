@@ -7,8 +7,8 @@
 
 import Foundation
 
-// The version a document says it is written for: the major and the minor of
-// the release of the language it was written to, spelled `<major>.<minor>`.
+/// The version a document says it is written for: the major and the minor of
+/// the release of the language it was written to, spelled `<major>.<minor>`.
 struct LanguageVersion: Equatable, Sendable, CustomStringConvertible {
     // MARK: - Property
     let major: Int
@@ -22,8 +22,8 @@ struct LanguageVersion: Equatable, Sendable, CustomStringConvertible {
         self.minor = minor
     }
 
-    // Each part in decimal digits with no sign and no leading zero, and
-    // nothing for any other spelling.
+    /// Each part in decimal digits with no sign and no leading zero, and
+    /// nothing for any other spelling.
     init?(_ spelling: String) {
         let parts = spelling.split(separator: ".", omittingEmptySubsequences: false)
 
@@ -35,8 +35,8 @@ struct LanguageVersion: Equatable, Sendable, CustomStringConvertible {
     }
 
     // MARK: - Public
-    // Whether a reader of this version reads a document written for
-    // `version`: one of its major and a minor no later than its own.
+    /// Whether a reader of this version reads a document written for
+    /// `version`: one of its major and a minor no later than its own.
     func reads(_ version: LanguageVersion) -> Bool {
         version.major == major && version.minor <= minor
     }

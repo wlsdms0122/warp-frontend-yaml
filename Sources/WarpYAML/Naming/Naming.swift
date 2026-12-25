@@ -7,27 +7,27 @@
 
 import Foundation
 
-// The `name:` a text may write, and what it does to the document.
-//
-// A document has no name key: a declaration is named by its key, dots
-// included. What this notation reads under that key is a prefix. A text
-// writing `name: Bank` declares `Bank.transfer` where it wrote `transfer`
-// under `types`, `contracts` and `procedures`, and the key is
-// spent here.
-//
-// A key takes the prefix where it is bare, or dotted with one of the text's
-// bare types first (`Fetch.parse`), and an extension's key where the type
-// extended takes it. What the text mentions is read full where it names one
-// of those keys: a `call` to `transfer` reaches `Bank.transfer`, and `Account`
-// in a type reads as `Bank.Account`. A member of one of the text's types,
-// written in the type or in an extension, and a procedure of one of its
-// contracts, is one of its procedures, so `Account.describe` reaches
-// `Bank.Account.describe`, and a type member one of its types is given is
-// one of its types, so `Account.Kind` reads as `Bank.Account.Kind`. A type
-// member after an applied type is named through the type, so
-// `Account<Int>.Kind` reads as `Bank.Account<Int>.Kind`.
-// Any other name is a declaration of a document the text uses, where
-// its declarations hold one of that name, or is left as written.
+/// The `name:` a text may write, and what it does to the document.
+///
+/// A document has no name key: a declaration is named by its key, dots
+/// included. What this notation reads under that key is a prefix. A text
+/// writing `name: Bank` declares `Bank.transfer` where it wrote `transfer`
+/// under `types`, `contracts` and `procedures`, and the key is
+/// spent here.
+///
+/// A key takes the prefix where it is bare, or dotted with one of the text's
+/// bare types first (`Fetch.parse`), and an extension's key where the type
+/// extended takes it. What the text mentions is read full where it names one
+/// of those keys: a `call` to `transfer` reaches `Bank.transfer`, and `Account`
+/// in a type reads as `Bank.Account`. A member of one of the text's types,
+/// written in the type or in an extension, and a procedure of one of its
+/// contracts, is one of its procedures, so `Account.describe` reaches
+/// `Bank.Account.describe`, and a type member one of its types is given is
+/// one of its types, so `Account.Kind` reads as `Bank.Account.Kind`. A type
+/// member after an applied type is named through the type, so
+/// `Account<Int>.Kind` reads as `Bank.Account<Int>.Kind`.
+/// Any other name is a declaration of a document the text uses, where
+/// its declarations hold one of that name, or is left as written.
 struct Naming: Sendable {
     // MARK: - Property
     static let key = "name"
@@ -37,32 +37,32 @@ struct Naming: Sendable {
     private static let procedureTable = "procedures"
     private static let extensionTable = "extensions"
 
-    // The tables a type is given its members under, its procedures and its
-    // type members, each holding the members' spellings among its own keys.
-    // A contract's `types` lists associated types, which are no members.
+    /// The tables a type is given its members under, its procedures and its
+    /// type members, each holding the members' spellings among its own keys.
+    /// A contract's `types` lists associated types, which are no members.
     private static let memberTables = [procedureTable, typeTable]
 
-    // The tables whose keys are the text's own names. A constant is read by
-    // its bare name inside its own module, so it takes no prefix.
+    /// The tables whose keys are the text's own names. A constant is read by
+    /// its bare name inside its own module, so it takes no prefix.
     private static let tables = typeTables + [procedureTable, extensionTable]
 
     let prefix: Name?
 
-    // The keys that are the text's own, by table, as the text wrote them.
-    // `prefixed` puts the prefix on these, and `declared` reads a mention
-    // full by them.
+    /// The keys that are the text's own, by table, as the text wrote them.
+    /// `prefixed` puts the prefix on these, and `declared` reads a mention
+    /// full by them.
     private let ownKeys: [String: Set<Name>]
 
-    // What the text uses, read after its own keys.
+    /// What the text uses, read after its own keys.
     private let declarations: Declarations
 
-    // A text that writes no name.
+    /// A text that writes no name.
     static let none = Naming(prefix: nil, ownKeys: [:], declarations: Declarations())
 
     // MARK: - Initializer
-    // A text's tree. A `name` that is not identifiers joined by dots is
-    // refused at its key, since the prefix stands in front of a dot in every
-    // name it is put on. What each prefixed name may be is the load's.
+    /// A text's tree. A `name` that is not identifiers joined by dots is
+    /// refused at its key, since the prefix stands in front of a dot in every
+    /// name it is put on. What each prefixed name may be is the load's.
     init(of document: Tree, reading declarations: Declarations) throws {
         let outline = Self.outline(of: document)
         let ownKeys = Self.ownKeys(in: outline)
@@ -94,9 +94,9 @@ struct Naming: Sendable {
     }
 
     // MARK: - Public
-    // The text's tree with the prefix put on its own keys and the name key
-    // gone. Two keys that read as one name are one declaration written
-    // twice, refused at the second.
+    /// The text's tree with the prefix put on its own keys and the name key
+    /// gone. Two keys that read as one name are one declaration written
+    /// twice, refused at the second.
     func prefixed(_ document: Tree) throws -> Tree {
         guard let prefix, var entries = document.dictionaryValue else { return document }
 
@@ -127,11 +127,11 @@ struct Naming: Sendable {
         return document.holding(.dictionary(entries))
     }
 
-    // What a name the text writes in that space is called in full. One of
-    // the text's own keys there is the prefixed name, or the name as written
-    // where the text wrote no name, as a declaration shadows what it uses.
-    // Any other name is the declaration of what the text uses that
-    // the name stands for, which two refuse, and nothing where none does.
+    /// What a name the text writes in that space is called in full. One of
+    /// the text's own keys there is the prefixed name, or the name as written
+    /// where the text wrote no name, as a declaration shadows what it uses.
+    /// Any other name is the declaration of what the text uses that
+    /// the name stands for, which two refuse, and nothing where none does.
     func declared(_ name: Name, in space: Space) throws(AuthoringError) -> Name? {
         let tables = space == .type ? Self.typeTables : [Self.procedureTable]
 
@@ -150,10 +150,10 @@ struct Naming: Sendable {
         declarations.optionalCount(past: count, of: procedure)
     }
 
-    // A type with each name of a type in it written in full, by this
-    // reading of the text's names. `Self` and what is named through it are
-    // the conforming type's, and a name the reading does not know stands as
-    // written.
+    /// A type with each name of a type in it written in full, by this
+    /// reading of the text's names. `Self` and what is named through it are
+    /// the conforming type's, and a name the reading does not know stands as
+    /// written.
     func qualified(_ type: TypeSpelling) throws(AuthoringError) -> TypeSpelling {
         try type.mapTypeNames { name throws(AuthoringError) in
             guard name != "Self", !name.hasPrefix("Self."), let written = try? Name(name) else { return name }
@@ -162,11 +162,11 @@ struct Naming: Sendable {
         }
     }
 
-    // A document with each name its callees, types, contracts, bounds and
-    // extension heads write resolved by this reading: a short name written
-    // in full, and a full name kept. A spelling that does not read, and a
-    // name the reading does not know, stand as written. Two declarations of
-    // one short name are refused where it is written.
+    /// A document with each name its callees, types, contracts, bounds and
+    /// extension heads write resolved by this reading: a short name written
+    /// in full, and a full name kept. A spelling that does not read, and a
+    /// name the reading does not know, stand as written. Two declarations of
+    /// one short name are refused where it is written.
     func resolved(_ document: Tree) throws -> Tree {
         try Grammar().rewriting(document) { node, kind in
             guard kind != .document else { return try extensionsResolved(node) }
@@ -206,7 +206,7 @@ struct Naming: Sendable {
     }
 
     // MARK: - Private
-    // A name written in that space as this reading resolves it.
+    /// A name written in that space as this reading resolves it.
     private func resolved(_ node: Tree, in space: Space) throws(AuthoringError) -> Tree {
         guard
             let written = node.stringValue,
@@ -220,8 +220,8 @@ struct Naming: Sendable {
         return node.holding(.string(full.spelling))
     }
 
-    // A type's spelling written again with each name in it resolved, and
-    // nothing where it does not read or no name in it changes.
+    /// A type's spelling written again with each name in it resolved, and
+    /// nothing where it does not read or no name in it changes.
     private func typeResolved(_ written: String) throws(AuthoringError) -> String? {
         guard let type = try? TypeSpelling(written) else { return nil }
 
@@ -230,9 +230,9 @@ struct Naming: Sendable {
         return resolved == type ? nil : resolved.spelling
     }
 
-    // The document's extension heads, each with its names resolved. Two
-    // heads that resolve to one are one extension written twice, refused
-    // at the second.
+    /// The document's extension heads, each with its names resolved. Two
+    /// heads that resolve to one are one extension written twice, refused
+    /// at the second.
     private func extensionsResolved(_ document: Tree) throws -> Tree {
         guard var entries = document.dictionaryValue, let extensions = entries["extensions"]?.dictionaryValue else {
             return document
@@ -261,7 +261,7 @@ struct Naming: Sendable {
         return document.holding(.dictionary(entries))
     }
 
-    // A table's entries in the order the text writes them.
+    /// A table's entries in the order the text writes them.
     private static func ordered(_ entries: [String: Tree]) -> [(key: String, value: Tree)] {
         entries.sorted { lhs, rhs in
             let left = lhs.value.position.map { position in [position.line, position.column] } ?? []
@@ -271,11 +271,11 @@ struct Naming: Sendable {
         }
     }
 
-    // The keys a text's tree writes under each table of declarations, an
-    // extension's by the type its head extends, and under each, by member
-    // table, the keys of what it gives there, the members of every head
-    // extending one type together. A key that is no name, and a head that
-    // extends none, is the load's to refuse, and is left out here.
+    /// The keys a text's tree writes under each table of declarations, an
+    /// extension's by the type its head extends, and under each, by member
+    /// table, the keys of what it gives there, the members of every head
+    /// extending one type together. A key that is no name, and a head that
+    /// extends none, is the load's to refuse, and is left out here.
     private static func outline(of document: Tree) -> [String: [Name: [String: [Name]]]] {
         tables.reduce(into: [:]) { outline, table in
             guard let declared = document[table]?.dictionaryValue else { return }
@@ -296,13 +296,13 @@ struct Naming: Sendable {
         }
     }
 
-    // The text's own keys under each table, read off its outline: a bare
-    // key, a dotted key whose first identifier is one of the text's bare
-    // types, and under `extensions` one of the text's own types a head
-    // extends. A member a type of the text's own is given, in the type or in
-    // an extension, and a procedure of one of its contracts, is one of its
-    // own keys in the table it is given under, its procedures or its types,
-    // under the owner's key and the member's.
+    /// The text's own keys under each table, read off its outline: a bare
+    /// key, a dotted key whose first identifier is one of the text's bare
+    /// types, and under `extensions` one of the text's own types a head
+    /// extends. A member a type of the text's own is given, in the type or in
+    /// an extension, and a procedure of one of its contracts, is one of its
+    /// own keys in the table it is given under, its procedures or its types,
+    /// under the owner's key and the member's.
     private static func ownKeys(in outline: [String: [Name: [String: [Name]]]]) -> [String: Set<Name>] {
         let keys = { (table: String) in outline[table].map { declared in Array(declared.keys) } ?? [] }
         let bareTypes = Set(typeTables.flatMap(keys).filter { name in name.isIdentifier })
@@ -334,15 +334,15 @@ struct Naming: Sendable {
         return ownKeys
     }
 
-    // Whether a name is identifiers joined by dots, each segment one.
+    /// Whether a name is identifiers joined by dots, each segment one.
     private static func joinsIdentifiers(_ name: Name) -> Bool {
         name.spelling.split(separator: ".", omittingEmptySubsequences: false).allSatisfy { segment in
             (try? Name(String(segment)))?.isIdentifier == true
         }
     }
 
-    // The first identifier of a dotted name: `Fetch` of `Fetch.parse`, and
-    // the name itself where it has no dot.
+    /// The first identifier of a dotted name: `Fetch` of `Fetch.parse`, and
+    /// the name itself where it has no dot.
     private static func head(of name: Name) -> Name {
         guard
             let dot = name.spelling.firstIndex(of: "."),

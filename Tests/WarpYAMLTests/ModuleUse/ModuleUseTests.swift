@@ -9,13 +9,13 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// A text reads the declarations of its own module, of `Standard` and of the
-// modules it names under `uses:`, and a name none of them declares is
-// refused where it is written.
+/// A text reads the declarations of its own module, of `Standard` and of the
+/// modules it names under `uses:`, and a name none of them declares is
+/// refused where it is written.
 @Suite("A text uses the modules it names")
 struct ModuleUseTests {
     // MARK: - Property
-    // A module giving a procedure of its own and a member of `Int`.
+    /// A module giving a procedure of its own and a member of `Int`.
     private static let library = """
     name: Lib
     extensions:

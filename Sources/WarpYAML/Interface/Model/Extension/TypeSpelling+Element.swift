@@ -8,10 +8,10 @@
 import Foundation
 
 extension TypeSpelling {
-    // A type written as the text's node: an atom for a name, or a node by
-    // its word. The node writes the type's string, and a node whose string
-    // reads back as another type, `(named Array Int)`, `(composition A)` or
-    // `(member App.Box Item)`, has no tree and is refused.
+    /// A type written as the text's node: an atom for a name, or a node by
+    /// its word. The node writes the type's string, and a node whose string
+    /// reads back as another type, `(named Array Int)`, `(composition A)` or
+    /// `(member App.Box Item)`, has no tree and is refused.
     init(_ node: Element) throws(AuthoringError) {
         let read = try Self.read(node)
 
@@ -91,9 +91,9 @@ extension TypeSpelling {
         return arguments
     }
 
-    // A procedure type's parts, in the order modifiers, `parameters`,
-    // `failing`, `returns`, its parameters and what it returns both or
-    // neither.
+    /// A procedure type's parts, in the order modifiers, `parameters`,
+    /// `failing`, `returns`, its parameters and what it returns both or
+    /// neither.
     private static func procedure(
         _ parts: [Element],
         at position: Origin.Position

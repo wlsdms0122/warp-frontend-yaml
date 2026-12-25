@@ -9,13 +9,13 @@ import Foundation
 import Testing
 import WarpYAML
 
-// A call names its arguments where the symbol table holds the callee: the
-// document hands them by position, in the callee's order, and an Optional
-// parameter the call does not name is handed `null`.
+/// A call names its arguments where the symbol table holds the callee: the
+/// document hands them by position, in the callee's order, and an Optional
+/// parameter the call does not name is handed `null`.
 @Suite("A call hands its arguments by name to a callee the table holds")
 struct NamedArgumentTests {
     // MARK: - Property
-    // A document another text uses, one of whose parameters is Optional.
+    /// A document another text uses, one of whose parameters is Optional.
     private static let library = """
     name: Lib
     procedures:

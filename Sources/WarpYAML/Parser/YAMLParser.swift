@@ -8,11 +8,11 @@
 import Foundation
 import Yams
 
-// YAML text to a `Tree`, each node at the position the text wrote it at. It
-// knows YAML and nothing about programs.
+/// YAML text to a `Tree`, each node at the position the text wrote it at. It
+/// knows YAML and nothing about programs.
 struct YAMLParser: Sendable {
     // MARK: - Property
-    // The prefix the secondary tag handle `!!` stands for.
+    /// The prefix the secondary tag handle `!!` stands for.
     private static let secondaryHandlePrefix = "tag:yaml.org,2002:"
 
     // MARK: - Initializer
@@ -28,9 +28,9 @@ struct YAMLParser: Sendable {
         try tree(fromNode: try composed(withoutByteOrderMark(text)))
     }
 
-    // The text the bytes hold, for the doors that take `Data`. Bytes that are
-    // not UTF-8 are refused at the first one, counted in the text a parse
-    // reads.
+    /// The text the bytes hold, for the doors that take `Data`. Bytes that are
+    /// not UTF-8 are refused at the first one, counted in the text a parse
+    /// reads.
     func utf8(of data: Data) throws -> String {
         var bytes = data.makeIterator()
         var parser = Unicode.UTF8.ForwardParser()
@@ -50,8 +50,8 @@ struct YAMLParser: Sendable {
     }
 
     // MARK: - Private
-    // The text as written, without the byte order mark in front of it, which
-    // says how the bytes are encoded and is not text.
+    /// The text as written, without the byte order mark in front of it, which
+    /// says how the bytes are encoded and is not text.
     private func withoutByteOrderMark(_ text: String) -> String {
         guard text.unicodeScalars.first == "\u{FEFF}" else { return text }
 
@@ -81,7 +81,7 @@ struct YAMLParser: Sendable {
         return root
     }
 
-    // What Yams refused, at the position it gives.
+    /// What Yams refused, at the position it gives.
     private func refusal(_ refused: YamlError) -> AuthoringError {
         switch refused {
         case let .scanner(context, problem, mark, _),
@@ -100,8 +100,8 @@ struct YAMLParser: Sendable {
         }
     }
 
-    // A key written again in a mapping, refused at the repeat written first
-    // in the text. The keys are nodes compose made.
+    /// A key written again in a mapping, refused at the repeat written first
+    /// in the text. The keys are nodes compose made.
     private func repeated(among duplicates: [Yams.Node: [Yams.Node]]) throws -> AuthoringError {
         let repeats = try duplicates.values
             .flatMap { keys in keys.dropFirst() }
@@ -122,22 +122,22 @@ struct YAMLParser: Sendable {
         return twice(key.string, at: first.position)
     }
 
-    // The position Yams gives with a refusal, which may be none.
+    /// The position Yams gives with a refusal, which may be none.
     private func position(of mark: Mark?) -> Origin.Position? {
         mark.map { mark in Origin.Position(line: mark.line, column: mark.column) }
     }
 
-    // The position of a node compose made. Compose marks every node.
+    /// The position of a node compose made. Compose marks every node.
     private func position(ofComposed mark: Mark?) throws -> Origin.Position {
         guard let mark else { throw uncomposed("the YAML parse gave a node with no mark") }
 
         return Origin.Position(line: mark.line, column: mark.column)
     }
 
-    // The position of what follows the text, counted the way a mark is: lines
-    // and unicode scalars, both from one. A line ends at a line feed, a
-    // carriage return, the two together, a next line, a line separator or a
-    // paragraph separator.
+    /// The position of what follows the text, counted the way a mark is: lines
+    /// and unicode scalars, both from one. A line ends at a line feed, a
+    /// carriage return, the two together, a next line, a line separator or a
+    /// paragraph separator.
     private func position(after text: some StringProtocol) -> Origin.Position {
         var line = 1
         var column = 1
@@ -162,8 +162,8 @@ struct YAMLParser: Sendable {
         return Origin.Position(line: line, column: column)
     }
 
-    // A mapping's entry stands at its key's position: the last step of a
-    // place names the key, and a mapping's own mark is its first key's.
+    /// A mapping's entry stands at its key's position: the last step of a
+    /// place names the key, and a mapping's own mark is its first key's.
     private func tree(fromNode node: Yams.Node) throws -> Tree {
         let own = try position(ofComposed: node.mark)
 
@@ -204,8 +204,8 @@ struct YAMLParser: Sendable {
         }
     }
 
-    // A collection or a key takes no tag, or the core schema's tag for its
-    // kind. A key is a string.
+    /// A collection or a key takes no tag, or the core schema's tag for its
+    /// kind. A key is a string.
     private func refuseTag(
         _ tag: Tag,
         otherThan kind: Tag.Name,
@@ -219,8 +219,8 @@ struct YAMLParser: Sendable {
         }
     }
 
-    // A tag a node does not take, refused as which of two it is: outside the
-    // core schema, or a core schema tag of another kind.
+    /// A tag a node does not take, refused as which of two it is: outside the
+    /// core schema, or a core schema tag of another kind.
     private func refusal(
         of tag: Tag.Name,
         on taker: String,
@@ -235,16 +235,16 @@ struct YAMLParser: Sendable {
         }
     }
 
-    // A tag the way a text writes it, under the `!!` handle where it has
-    // that handle's prefix.
+    /// A tag the way a text writes it, under the `!!` handle where it has
+    /// that handle's prefix.
     private func spelling(of tag: Tag.Name) -> String {
         guard tag.rawValue.hasPrefix(Self.secondaryHandlePrefix) else { return tag.rawValue }
 
         return "!!\(tag.rawValue.dropFirst(Self.secondaryHandlePrefix.count))"
     }
 
-    // A scalar by its tag. A quoted or block scalar is tagged as a string by
-    // the parse.
+    /// A scalar by its tag. A quoted or block scalar is tagged as a string by
+    /// the parse.
     private func content(fromScalar scalar: Yams.Node.Scalar) throws -> Tree.Content {
         let text = scalar.string
         let position = try self.position(ofComposed: scalar.mark)
@@ -265,8 +265,8 @@ struct YAMLParser: Sendable {
         }
     }
 
-    // An untagged plain scalar, typed by JSON's literals and nothing wider,
-    // so `no`, `on`, `09:20` and `007` stay strings.
+    /// An untagged plain scalar, typed by JSON's literals and nothing wider,
+    /// so `no`, `on`, `09:20` and `007` stay strings.
     private func implicit(_ text: String, at position: Origin.Position) throws -> Tree.Content {
         switch text {
         case "", "~", "null":
@@ -304,8 +304,8 @@ struct YAMLParser: Sendable {
         return .double(double)
     }
 
-    // A scalar under an explicit tag, read by that tag's forms in the YAML 1.2
-    // core schema. Nil where the text is none of them.
+    /// A scalar under an explicit tag, read by that tag's forms in the YAML 1.2
+    /// core schema. Nil where the text is none of them.
     private func tagged(_ text: String, as tag: Tag.Name, at position: Origin.Position) throws -> Tree.Content? {
         switch tag {
         case .null:
@@ -360,8 +360,8 @@ struct YAMLParser: Sendable {
         }
     }
 
-    // What a number Warp does not hold is refused with, said one way whether
-    // or not the text tagged it.
+    /// What a number Warp does not hold is refused with, said one way whether
+    /// or not the text tagged it.
     private func notAnInt(_ text: String) -> String {
         "'\(text)' does not fit an Int, a 64-bit integer"
     }
@@ -370,7 +370,7 @@ struct YAMLParser: Sendable {
         "'\(text)' is not a finite number, and Warp numbers are finite"
     }
 
-    // A refusal of an untagged scalar, which quoting reads as a string.
+    /// A refusal of an untagged scalar, which quoting reads as a string.
     private func quotable(_ message: String, at position: Origin.Position) -> AuthoringError {
         AuthoringError("\(message). Quote it if you meant a string", at: position)
     }
@@ -379,14 +379,14 @@ struct YAMLParser: Sendable {
         text.range(of: pattern, options: .regularExpression) != nil
     }
 
-    // A key written again in its mapping, refused where it is written again.
+    /// A key written again in its mapping, refused where it is written again.
     private func twice(_ key: String, at position: Origin.Position) -> AuthoringError {
         AuthoringError("'\(key)' is a key twice in one mapping", at: position)
     }
 
-    // A node compose does not give: it resolves every alias and marks every
-    // node. The refusal is the parse's and not the text's, so it has no
-    // position.
+    /// A node compose does not give: it resolves every alias and marks every
+    /// node. The refusal is the parse's and not the text's, so it has no
+    /// position.
     private func uncomposed(_ message: String) -> AuthoringError {
         assertionFailure(message)
 

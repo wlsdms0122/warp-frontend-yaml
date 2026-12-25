@@ -8,7 +8,7 @@
 import Foundation
 @testable import WarpYAML
 
-// A tree written by hand the way the WARPs write part of one.
+/// A tree written by hand the way the WARPs write part of one.
 extension Tree: ExpressibleByNilLiteral {
     public init(nilLiteral: ()) {
         self = .null

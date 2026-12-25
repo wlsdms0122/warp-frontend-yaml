@@ -7,25 +7,25 @@
 
 import Foundation
 
-// A walk over an array's elements, written as the walk: `of` is the array,
-// `as` the element each round reads, `index` the position where the body
-// wants it, and `body` runs once per element. It is spent here as an arm
-// that always runs, reading the array once, and a loop over that value:
-//
-//     conditional when true
-//         let <as> = <of>
-//         let walk = loop
-//             while: walk.index < count(<as>)
-//             body:
-//                 let <as> = <as>[walk.index]
-//                 let <index> = walk.index      where the text names one
-//                 <body>
-//
-// The array is held under the element's name, which each round's element
-// shadows, so no name the text did not write is declared, and the arm keeps
-// it from the statements after the walk.
+/// A walk over an array's elements, written as the walk: `of` is the array,
+/// `as` the element each round reads, `index` the position where the body
+/// wants it, and `body` runs once per element. It is spent here as an arm
+/// that always runs, reading the array once, and a loop over that value:
+///
+///     conditional when true
+///         let <as> = <of>
+///         let walk = loop
+///             while: walk.index < count(<as>)
+///             body:
+///                 let <as> = <as>[walk.index]
+///                 let <index> = walk.index      where the text names one
+///                 <body>
+///
+/// The array is held under the element's name, which each round's element
+/// shadows, so no name the text did not write is declared, and the arm keeps
+/// it from the statements after the walk.
 struct EachForm {
-    // The keys a walk is written with.
+    /// The keys a walk is written with.
     private enum Key: String, CaseIterable {
         case of
         case `as`
@@ -39,7 +39,7 @@ struct EachForm {
     private static let count = "Standard.Collection.count"
     private static let lessThan = "Standard.Comparable.lessThan"
 
-    // The field of a round that counts the rounds finished.
+    /// The field of a round that counts the rounds finished.
     private static let round = "index"
 
     // MARK: - Initializer
@@ -47,11 +47,11 @@ struct EachForm {
     }
 
     // MARK: - Public
-    // A statement whose `value` holds `each`, as the arm and the loop drawn
-    // above: the arm at the walk, the array's binding
-    // and the loop's condition where `of` is written, each round's element
-    // and position where `as` and `index` are, and the loop under the
-    // statement's own keys.
+    /// A statement whose `value` holds `each`, as the arm and the loop drawn
+    /// above: the arm at the walk, the array's binding
+    /// and the loop's condition where `of` is written, each round's element
+    /// and position where `as` and `index` are, and the loop under the
+    /// statement's own keys.
     func spent(_ statement: Tree, holding walk: Tree) throws -> Tree {
         guard let fields = walk.dictionaryValue else {
             throw AuthoringError("each is a mapping of `of`, `as`, `index` and `body`", at: walk)
@@ -162,7 +162,7 @@ struct EachForm {
     }
 
     // MARK: - Private
-    // Whether a name is a value's name: one identifier.
+    /// Whether a name is a value's name: one identifier.
     private func isValueName(_ spelling: String) -> Bool {
         (try? Name(spelling))?.isIdentifier == true
     }

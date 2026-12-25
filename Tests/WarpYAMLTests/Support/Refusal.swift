@@ -9,8 +9,8 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// Expects the Front to refuse what `spend` hands it with one refusal, and
-// gives that refusal.
+/// Expects the Front to refuse what `spend` hands it with one refusal, and
+/// gives that refusal.
 @discardableResult
 func refusal<Spent>(
     sourceLocation: SourceLocation = #_sourceLocation,

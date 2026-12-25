@@ -9,10 +9,10 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// The texts of one module are one document: what each declares is laid
-// together, a name declared twice is refused, what a text keeps `private`
-// the others do not name, and a claim a used module makes beside neither
-// its type nor its contract is imported.
+/// The texts of one module are one document: what each declares is laid
+/// together, a name declared twice is refused, what a text keeps `private`
+/// the others do not name, and a claim a used module makes beside neither
+/// its type nor its contract is imported.
 @Suite("The texts of one module, as its document")
 struct ModuleDocumentTests {
     // MARK: - Property

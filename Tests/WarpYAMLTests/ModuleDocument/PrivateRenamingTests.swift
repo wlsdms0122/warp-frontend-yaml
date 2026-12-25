@@ -9,10 +9,10 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// A text's private procedure is its own. Where another text of the module
-// declares or names its spelling, the module's document gives it one
-// nothing else has, the text's calls reach it there, and the origin reads
-// the spelling back as the one the text wrote.
+/// A text's private procedure is its own. Where another text of the module
+/// declares or names its spelling, the module's document gives it one
+/// nothing else has, the text's calls reach it there, and the origin reads
+/// the spelling back as the one the text wrote.
 @Suite("The private procedures of one module's texts, held apart")
 struct PrivateRenamingTests {
     // MARK: - Property
@@ -276,7 +276,7 @@ struct PrivateRenamingTests {
 
     // MARK: - Public
     // MARK: - Private
-    // A procedure returning what a call to `procedure` returns.
+    /// A procedure returning what a call to `procedure` returns.
     private func calling(_ procedure: String) -> String {
         "{ returns: Int, result: { call: { procedure: \(procedure) } } }"
     }

@@ -12,8 +12,8 @@ import Testing
 @Suite("An interface text reads into its tree")
 struct InterfaceReaderTests {
     // MARK: - Property
-    // Type nodes and the string each writes in the tree, from the text's
-    // table of types, and nodes the load refuses that the text writes.
+    /// Type nodes and the string each writes in the tree, from the text's
+    /// table of types, and nodes the load refuses that the text writes.
     private static let typeNodes: [(node: String, string: String)] = [
         ("Self.Item", "Self.Item"),
         ("(array T)", "Array<T>"),
@@ -38,8 +38,8 @@ struct InterfaceReaderTests {
         ("(some Self)", "some Self")
     ]
 
-    // Type nodes whose string reads back as another node, or that write no
-    // type.
+    /// Type nodes whose string reads back as another node, or that write no
+    /// type.
     private static let refusedTypeNodes = [
         "(named Array Int)",
         "(composition A)",
@@ -56,7 +56,7 @@ struct InterfaceReaderTests {
         "\"Int\""
     ]
 
-    // Texts refused, each with the line and column the refusal names.
+    /// Texts refused, each with the line and column the refusal names.
     private static let refusals: [(text: String, line: Int, column: Int)] = [
         ("(interface \"0.1\")\n(const seven 7)", 2, 1),
         ("(interface \"0.1\")\n(var count (type Int) 0)", 2, 1),

@@ -9,8 +9,8 @@ import Foundation
 import Testing
 @testable import WarpYAML
 
-// A parse is a function from text to a `Tree`, and this is that function's
-// whole contract: the values it builds, and the ways it refuses.
+/// A parse is a function from text to a `Tree`, and this is that function's
+/// whole contract: the values it builds, and the ways it refuses.
 @Suite("Text becoming a tree")
 struct YAMLParserTests {
     // MARK: - Property

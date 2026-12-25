@@ -7,8 +7,8 @@
 
 import Foundation
 
-// What the text's first layer reads: an atom, or a list of elements, each
-// where it begins in the text.
+/// What the text's first layer reads: an atom, or a list of elements, each
+/// where it begins in the text.
 indirect enum Element: Sendable, Hashable {
     case atom(Atom, at: Origin.Position)
     case list([Element], at: Origin.Position)

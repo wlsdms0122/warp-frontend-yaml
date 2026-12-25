@@ -7,16 +7,16 @@
 
 import Foundation
 
-// The texts of one module, each with its private procedures given spellings
-// the module's document holds apart. A text's private procedure is its own:
-// the text names it and no other text does. Where another text of the
-// module declares or names its spelling, the module's one document could
-// not hold both, so the procedure is given a spelling nothing the module
-// declares, names or reaches has, its full name followed by `_` and the
-// first number that makes it so, and every call the text writes to it is
-// written under that spelling. A private procedure no other text declares
-// or names keeps the spelling the text wrote. A contract's procedure is
-// what the contract asks, and is never given another spelling.
+/// The texts of one module, each with its private procedures given spellings
+/// the module's document holds apart. A text's private procedure is its own:
+/// the text names it and no other text does. Where another text of the
+/// module declares or names its spelling, the module's one document could
+/// not hold both, so the procedure is given a spelling nothing the module
+/// declares, names or reaches has, its full name followed by `_` and the
+/// first number that makes it so, and every call the text writes to it is
+/// written under that spelling. A private procedure no other text declares
+/// or names keeps the spelling the text wrote. A contract's procedure is
+/// what the contract asks, and is never given another spelling.
 struct PrivateRenaming {
     // MARK: - Property
     private static let proceduresKey = "procedures"
@@ -25,16 +25,16 @@ struct PrivateRenaming {
     private static let extensionsKey = "extensions"
     private static let typeTables = [typesKey, contractsKey]
 
-    // The texts, in the order handed, each written with the spellings given.
+    /// The texts, in the order handed, each written with the spellings given.
     let texts: [Tree]
 
-    // The spelling the text wrote, by the spelling each renamed procedure is
-    // given.
+    /// The spelling the text wrote, by the spelling each renamed procedure is
+    /// given.
     let spellings: [String: String]
 
     // MARK: - Initializer
-    // Texts written in full, every name a full name, and the declarations
-    // they reach beside the module's own.
+    /// Texts written in full, every name a full name, and the declarations
+    /// they reach beside the module's own.
     init(of texts: [Tree], beside reached: Declarations) throws {
         let declared = texts.map(Self.procedures(declaredBy:))
         let named = try texts.map { text in Set(try Imports(of: text).names) }
@@ -73,8 +73,8 @@ struct PrivateRenaming {
 
     // MARK: - Public
     // MARK: - Private
-    // The first spelling `taken` does not take: the full name followed by
-    // `_` and a number, counted from one.
+    /// The first spelling `taken` does not take: the full name followed by
+    /// `_` and a number, counted from one.
     private static func given(for spelling: String, unless taken: (String) -> Bool) -> String {
         var number = 1
 
@@ -85,8 +85,8 @@ struct PrivateRenaming {
         return "\(spelling)_\(number)"
     }
 
-    // The text with each procedure `renamed` names declared and called
-    // under the spelling it is given.
+    /// The text with each procedure `renamed` names declared and called
+    /// under the spelling it is given.
     private static func renaming(_ text: Tree, by renamed: [String: String]) throws -> Tree {
         try Grammar().rewriting(text) { node, kind in
             switch kind {
@@ -105,10 +105,10 @@ struct PrivateRenaming {
         }
     }
 
-    // The document with each table that declares procedures rewritten by
-    // `rewrite`, with what the table declares them under: the document's
-    // procedures, and the members a type's declaration or an extension
-    // gives. A contract's procedures are what it asks, and no such table.
+    /// The document with each table that declares procedures rewritten by
+    /// `rewrite`, with what the table declares them under: the document's
+    /// procedures, and the members a type's declaration or an extension
+    /// gives. A contract's procedures are what it asks, and no such table.
     private static func declaring(_ document: Tree, _ rewrite: (Grammar.Owner, Tree) -> Tree) -> Tree {
         guard var entries = document.dictionaryValue else { return document }
 
@@ -130,9 +130,9 @@ struct PrivateRenaming {
         return document.holding(.dictionary(entries))
     }
 
-    // A table of procedures with each key whose full name `renamed` names
-    // written for the spelling it is given, which is the full name followed
-    // by what it is given after it.
+    /// A table of procedures with each key whose full name `renamed` names
+    /// written for the spelling it is given, which is the full name followed
+    /// by what it is given after it.
     private static func keyed(_ table: Tree, owner: Grammar.Owner, by renamed: [String: String]) -> Tree {
         guard let procedures = table.dictionaryValue else { return table }
 
@@ -149,9 +149,9 @@ struct PrivateRenaming {
         return table.holding(.dictionary(keyed))
     }
 
-    // The full name of each procedure a text declares, and whether it is
-    // private: each one a table `declaring(_:_:)` rewrites declares, read
-    // as its signature reads, and a contract's, which is never private.
+    /// The full name of each procedure a text declares, and whether it is
+    /// private: each one a table `declaring(_:_:)` rewrites declares, read
+    /// as its signature reads, and a contract's, which is never private.
     private static func procedures(declaredBy text: Tree) -> [String: Bool] {
         var procedures: [String: Bool] = [:]
 
@@ -174,9 +174,9 @@ struct PrivateRenaming {
         return procedures
     }
 
-    // The full names of the types and contracts a text declares, and the
-    // spellings of the type members a type's declaration or an extension
-    // gives.
+    /// The full names of the types and contracts a text declares, and the
+    /// spellings of the type members a type's declaration or an extension
+    /// gives.
     private static func types(declaredBy text: Tree) -> Set<String> {
         var names: Set<String> = []
         var owners: [(type: String, given: Tree)] = []

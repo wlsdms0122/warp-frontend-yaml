@@ -77,7 +77,7 @@ struct ArgumentMatchingTests {
 
     // MARK: - Public
     // MARK: - Private
-    // `App.f`, whose body is one statement of `expression`.
+    /// `App.f`, whose body is one statement of `expression`.
     private func document(holding expression: String) -> String {
         "procedures: { App.f: { body: [ { value: \(expression) } ] } }"
     }

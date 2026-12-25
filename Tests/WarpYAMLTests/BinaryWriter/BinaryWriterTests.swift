@@ -83,9 +83,9 @@ struct BinaryWriterTests {
         })
     }
 
-    // The `(bytes x"…")` a conformance case holds. A case sits in the
-    // `conformance/` of the WARP it measures under a name no other case has,
-    // so it is found by its name in whichever WARP holds it.
+    /// The `(bytes x"…")` a conformance case holds. A case sits in the
+    /// `conformance/` of the WARP it measures under a name no other case has,
+    /// so it is found by its name in whichever WARP holds it.
     private static func caseBytes(_ name: String) throws -> Data {
         let specification = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
